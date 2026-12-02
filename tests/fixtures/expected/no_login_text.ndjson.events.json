@@ -1,0 +1,22 @@
+{
+  "events": [
+    {
+      "auth": false,
+      "name": "error",
+      "text": "Not signed in. To authenticate without a browser, run:\n  grok login --device-code\n\nAlternatively, set the XAI_API_KEY environment variable or run `grok login` on a machine with a browser."
+    },
+    {
+      "name": "turn_end"
+    }
+  ],
+  "failure": "",
+  "logged": [],
+  "state": {
+    "call_timeout_s": 600,
+    "init": false,
+    "mode": "text",
+    "model": "",
+    "reply": "",
+    "seen": []
+  }
+}

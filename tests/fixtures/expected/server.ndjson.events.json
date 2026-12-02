@@ -1,0 +1,54 @@
+{
+  "events": [
+    {
+      "call": "call-1",
+      "model": "minicpm5-local",
+      "name": "init",
+      "own": [],
+      "served": [],
+      "servers": []
+    },
+    {
+      "call": "call-1",
+      "name": "reply_delta",
+      "text": "ready"
+    },
+    {
+      "call": "call-1",
+      "name": "reply",
+      "text": "ready"
+    },
+    {
+      "cached": 6,
+      "call": "call-1",
+      "input": 10560,
+      "name": "usage",
+      "output": 32
+    },
+    {
+      "call": "call-1",
+      "name": "turn_end"
+    }
+  ],
+  "failure": "",
+  "logged": [],
+  "rpc": [
+    {
+      "method": "session/prompt",
+      "params": {
+        "prompt": [
+          {
+            "text": "go",
+            "type": "text"
+          }
+        ],
+        "sessionId": "SESSION-1"
+      },
+      "tag": "prompt:call-1"
+    }
+  ],
+  "state": {
+    "pending": {},
+    "sessions": {}
+  }
+}

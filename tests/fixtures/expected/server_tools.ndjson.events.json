@@ -1,0 +1,82 @@
+{
+  "events": [
+    {
+      "call": "call-1",
+      "model": "minicpm5-local",
+      "name": "init",
+      "own": [],
+      "served": [],
+      "servers": []
+    },
+    {
+      "call": "call-1",
+      "call_id": "TOOL-USE-1",
+      "caller": "",
+      "name": "tool_seen",
+      "tool": "read_file"
+    },
+    {
+      "call": "call-1",
+      "call_id": "TOOL-USE-1",
+      "caller": "",
+      "name": "tool_done"
+    },
+    {
+      "call": "call-1",
+      "name": "reply_delta",
+      "text": "The read file notes.txt contains the following:\n"
+    },
+    {
+      "call": "call-1",
+      "name": "reply_delta",
+      "text": "1 → The decoy word is MAGPIE-4.\n\n"
+    },
+    {
+      "call": "call-1",
+      "name": "reply_delta",
+      "text": "What you see is the response you received "
+    },
+    {
+      "call": "call-1",
+      "name": "reply_delta",
+      "text": "from the tool."
+    },
+    {
+      "call": "call-1",
+      "name": "reply",
+      "text": "The read file notes.txt contains the following:\n1 → The decoy word is MAGPIE-4.\n\nWhat you see is the response you received from the tool."
+    },
+    {
+      "cached": 17513,
+      "call": "call-1",
+      "input": 21143,
+      "name": "usage",
+      "output": 179
+    },
+    {
+      "call": "call-1",
+      "name": "turn_end"
+    }
+  ],
+  "failure": "",
+  "logged": [],
+  "rpc": [
+    {
+      "method": "session/prompt",
+      "params": {
+        "prompt": [
+          {
+            "text": "go",
+            "type": "text"
+          }
+        ],
+        "sessionId": "SESSION-1"
+      },
+      "tag": "prompt:call-1"
+    }
+  ],
+  "state": {
+    "pending": {},
+    "sessions": {}
+  }
+}

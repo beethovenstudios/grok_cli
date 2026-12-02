@@ -1,0 +1,2154 @@
+{
+ "capture": "C2a",
+ "cli": "grok 1.0.25 (grok agent --no-leader stdio)",
+ "date": "2026-10-25",
+ "models": "glm-5.3-flash:cloud (the user's GLM subscription) and minicpm5-custom:latest (local), both through the local Ollama",
+ "network": "HTTPS_PROXY/HTTP_PROXY = http://127.0.0.1:9, NO_PROXY = loopback; the only model server was the local Ollama through a recording listener on 127.0.0.1:<port>",
+ "decides": "model and effort in per_session: session/set_config_option {configId: model | reasoning_effort}",
+ "runs": [
+  {
+   "tag": "oc0_grok_c2a",
+   "how": "process -m minicpm-local; session B set to glm-cloud and reasoning_effort low by session/set_config_option; A, B, A, then A and B at once",
+   "protocol": [
+    {
+     "dt": 0.0,
+     "dir": "note",
+     "line": {
+      "started": [
+       "<user home>\\.grok\\bin\\grok.exe",
+       "agent",
+       "--no-leader",
+       "-m",
+       "minicpm-local",
+       "stdio"
+      ]
+     }
+    },
+    {
+     "dt": 0.0,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+       "protocolVersion": 1,
+       "clientCapabilities": {
+        "fs": {
+         "readTextFile": false,
+         "writeTextFile": false
+        },
+        "terminal": false
+       }
+      }
+     }
+    },
+    {
+     "dt": 1.59,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+       "protocolVersion": 1,
+       "agentCapabilities": {
+        "loadSession": true,
+        "promptCapabilities": {
+         "image": false,
+         "audio": false,
+         "embeddedContext": true
+        },
+        "mcpCapabilities": {
+         "http": true,
+         "sse": true
+        },
+        "sessionCapabilities": {
+         "list": {},
+         "resume": {},
+         "close": {}
+        },
+        "auth": {},
+        "_meta": {
+         "x.ai/fs_notify": true,
+         "x.ai/hooks": {
+          "blockingEvents": [
+           "pre_tool_use",
+           "stop",
+           "subagent_stop"
+          ],
+          "decisions": [
+           "deny",
+           "block"
+          ],
+          "stopSignals": [
+           "continue",
+           "stopReason",
+           "additionalContext"
+          ]
+         },
+         "x.ai/capabilities": {
+          "toolOverrides": {
+           "x_keyword_search": true,
+           "x_semantic_search": true,
+           "x_user_search": false,
+           "x_thread_fetch": false
+          }
+         }
+        }
+       },
+       "authMethods": [
+        {
+         "id": "xai.api_key",
+         "name": "xai.api_key",
+         "description": "XAI_API_KEY or api_key/env_key in config.toml"
+        },
+        {
+         "id": "grok.com",
+         "name": "Grok",
+         "description": "Sign in with Grok"
+        }
+       ],
+       "_meta": {
+        "grokShell": true,
+        "defaultAuthMethodId": "xai.api_key",
+        "x.ai/mcp/sdk": true,
+        "x.ai/pluginDirs": true,
+        "currentWorkingDirectory": "<run>\\work",
+        "agentVersion": "1.0.25",
+        "agentId": "<id-1>",
+        "agentInstanceId": "<id-2>",
+        "modelState": {
+         "currentModelId": "minicpm-local",
+         "availableModels": [
+          {
+           "modelId": "glm-cloud",
+           "name": "glm-5.3-flash:cloud",
+           "_meta": {
+            "totalContextTokens": 131072,
+            "agentType": "grok-build-plan",
+            "supportsReasoningEffort": true
+           }
+          },
+          {
+           "modelId": "minicpm-local",
+           "name": "minicpm5-custom:latest",
+           "_meta": {
+            "totalContextTokens": 131072,
+            "agentType": "grok-build-plan",
+            "supportsReasoningEffort": true
+           }
+          }
+         ]
+        },
+        "mcpServers": [],
+        "mcpApps": false,
+        "metadata": null,
+        "availableCommands": [
+         {
+          "name": "compact",
+          "description": "Compress conversation history to save context window",
+          "input": {
+           "hint": "optional context about what to preserve"
+          }
+         },
+         {
+          "name": "always-approve",
+          "description": "Toggle always-approve mode (skip all permission prompts)",
+          "input": {
+           "hint": "on|off"
+          }
+         },
+         {
+          "name": "context",
+          "description": "Show context window usage and session stats",
+          "input": null
+         },
+         {
+          "name": "session-info",
+          "description": "Show session details (model, turns, context usage)",
+          "input": null
+         },
+         {
+          "name": "deep-research",
+          "description": "Research with bounded parallel agents, cross-check evidence, and write a cited report",
+          "input": {
+           "hint": "<query>"
+          }
+         },
+         {
+          "name": "workflow",
+          "description": "Launch a saved workflow, list runs, or manage a run (pause, resume, stop, save)",
+          "input": {
+           "hint": "<name> [--agent-budget N] [--effort LEVEL] [args] | runs | pause|resume|stop|save [name]"
+          }
+         },
+         {
+          "name": "goal",
+          "description": "Set, manage, or check an autonomous goal",
+          "input": {
+           "hint": "<objective> [--budget <tokens>] | status | pause | resume | clear"
+          }
+         }
+        ],
+        "cancelRewind": true,
+        "sessionRecap": true,
+        "feedbackTraceOffer": false,
+        "voiceMode": true
+       }
+      }
+     }
+    },
+    {
+     "dt": 1.6,
+     "dir": "note",
+     "line": {
+      "agent": "1.0.25"
+     }
+    },
+    {
+     "dt": 1.6,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "authenticate",
+      "params": {
+       "methodId": "xai.api_key",
+       "_meta": {
+        "headless": true
+       }
+      }
+     }
+    },
+    {
+     "dt": 1.6,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {}
+     }
+    },
+    {
+     "dt": 1.6,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "session/new",
+      "params": {
+       "cwd": "<run>\\work",
+       "mcpServers": [],
+       "_meta": {
+        "systemPromptOverride": "Do exactly what the user asks. Answer in one short line."
+       }
+      }
+     }
+    },
+    {
+     "dt": 2.09,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+       "sessionId": "A",
+       "models": {
+        "currentModelId": "minicpm-local",
+        "availableModels": [
+         {
+          "modelId": "glm-cloud",
+          "name": "glm-5.3-flash:cloud",
+          "_meta": {
+           "totalContextTokens": 131072,
+           "agentType": "grok-build-plan",
+           "supportsReasoningEffort": true
+          }
+         },
+         {
+          "modelId": "minicpm-local",
+          "name": "minicpm5-custom:latest",
+          "_meta": {
+           "totalContextTokens": 131072,
+           "agentType": "grok-build-plan",
+           "supportsReasoningEffort": true
+          }
+         }
+        ]
+       },
+       "configOptions": [
+        {
+         "id": "model",
+         "name": "Model",
+         "category": "model",
+         "type": "select",
+         "currentValue": "minicpm-local",
+         "options": [
+          {
+           "value": "glm-cloud",
+           "name": "glm-5.3-flash:cloud"
+          },
+          {
+           "value": "minicpm-local",
+           "name": "minicpm5-custom:latest"
+          }
+         ]
+        },
+        {
+         "id": "reasoning_effort",
+         "name": "Reasoning Effort",
+         "category": "thought_level",
+         "type": "select",
+         "currentValue": "minimal",
+         "options": [
+          {
+           "value": "minimal",
+           "name": "Minimal"
+          },
+          {
+           "value": "low",
+           "name": "Low"
+          },
+          {
+           "value": "medium",
+           "name": "Medium"
+          },
+          {
+           "value": "high",
+           "name": "High"
+          },
+          {
+           "value": "xhigh",
+           "name": "X-High"
+          }
+         ]
+        }
+       ],
+       "_meta": {
+        "currentWorkingDirectory": "<run>\\work",
+        "codebaseIndexed": [],
+        "isGitRepo": true,
+        "gitRoot": "<repo>",
+        "showNonGitWarning": false,
+        "feedbackEnabled": true,
+        "x.ai/sessionConfig": {
+         "options": [
+          {
+           "id": "grok-4.6",
+           "category": "model",
+           "label": "Grok 4.6",
+           "selected": false
+          },
+          {
+           "id": "grok-4.5",
+           "category": "model",
+           "label": "Grok 4.5",
+           "selected": false
+          },
+          {
+           "id": "glm-cloud",
+           "category": "model",
+           "label": "glm-5.3-flash:cloud",
+           "selected": false
+          },
+          {
+           "id": "minicpm-local",
+           "category": "model",
+           "label": "minicpm5-custom:latest",
+           "selected": true
+          },
+          {
+           "id": "minimal",
+           "category": "mode",
+           "label": "Minimal",
+           "selected": false
+          },
+          {
+           "id": "low",
+           "category": "mode",
+           "label": "Low",
+           "selected": false
+          },
+          {
+           "id": "medium",
+           "category": "mode",
+           "label": "Medium",
+           "selected": false
+          },
+          {
+           "id": "high",
+           "category": "mode",
+           "label": "High",
+           "selected": false
+          },
+          {
+           "id": "xhigh",
+           "category": "mode",
+           "label": "X-High",
+           "selected": false
+          }
+         ]
+        },
+        "x.ai/sessionDetail": {
+         "sessionId": "A",
+         "kind": "build",
+         "cwd": "<run>\\work",
+         "currentModelId": "minicpm-local"
+        },
+        "x.ai/memoryMode": "legacy"
+       }
+      }
+     }
+    },
+    {
+     "dt": 2.09,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "method": "session/new",
+      "params": {
+       "cwd": "<run>\\work",
+       "mcpServers": [],
+       "_meta": {
+        "systemPromptOverride": "Do exactly what the user asks. Answer in one short line."
+       }
+      }
+     }
+    },
+    {
+     "dt": 2.59,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+       "sessionId": "B",
+       "models": {
+        "currentModelId": "minicpm-local",
+        "availableModels": [
+         {
+          "modelId": "glm-cloud",
+          "name": "glm-5.3-flash:cloud",
+          "_meta": {
+           "totalContextTokens": 131072,
+           "agentType": "grok-build-plan",
+           "supportsReasoningEffort": true
+          }
+         },
+         {
+          "modelId": "minicpm-local",
+          "name": "minicpm5-custom:latest",
+          "_meta": {
+           "totalContextTokens": 131072,
+           "agentType": "grok-build-plan",
+           "supportsReasoningEffort": true
+          }
+         }
+        ]
+       },
+       "configOptions": [
+        {
+         "id": "model",
+         "name": "Model",
+         "category": "model",
+         "type": "select",
+         "currentValue": "minicpm-local",
+         "options": [
+          {
+           "value": "glm-cloud",
+           "name": "glm-5.3-flash:cloud"
+          },
+          {
+           "value": "minicpm-local",
+           "name": "minicpm5-custom:latest"
+          }
+         ]
+        },
+        {
+         "id": "reasoning_effort",
+         "name": "Reasoning Effort",
+         "category": "thought_level",
+         "type": "select",
+         "currentValue": "minimal",
+         "options": [
+          {
+           "value": "minimal",
+           "name": "Minimal"
+          },
+          {
+           "value": "low",
+           "name": "Low"
+          },
+          {
+           "value": "medium",
+           "name": "Medium"
+          },
+          {
+           "value": "high",
+           "name": "High"
+          },
+          {
+           "value": "xhigh",
+           "name": "X-High"
+          }
+         ]
+        }
+       ],
+       "_meta": {
+        "currentWorkingDirectory": "<run>\\work",
+        "codebaseIndexed": [],
+        "isGitRepo": true,
+        "gitRoot": "<repo>",
+        "showNonGitWarning": false,
+        "feedbackEnabled": true,
+        "x.ai/sessionConfig": {
+         "options": [
+          {
+           "id": "grok-4.6",
+           "category": "model",
+           "label": "Grok 4.6",
+           "selected": false
+          },
+          {
+           "id": "grok-4.5",
+           "category": "model",
+           "label": "Grok 4.5",
+           "selected": false
+          },
+          {
+           "id": "glm-cloud",
+           "category": "model",
+           "label": "glm-5.3-flash:cloud",
+           "selected": false
+          },
+          {
+           "id": "minicpm-local",
+           "category": "model",
+           "label": "minicpm5-custom:latest",
+           "selected": true
+          },
+          {
+           "id": "minimal",
+           "category": "mode",
+           "label": "Minimal",
+           "selected": false
+          },
+          {
+           "id": "low",
+           "category": "mode",
+           "label": "Low",
+           "selected": false
+          },
+          {
+           "id": "medium",
+           "category": "mode",
+           "label": "Medium",
+           "selected": false
+          },
+          {
+           "id": "high",
+           "category": "mode",
+           "label": "High",
+           "selected": false
+          },
+          {
+           "id": "xhigh",
+           "category": "mode",
+           "label": "X-High",
+           "selected": false
+          }
+         ]
+        },
+        "x.ai/sessionDetail": {
+         "sessionId": "B",
+         "kind": "build",
+         "cwd": "<run>\\work",
+         "currentModelId": "minicpm-local"
+        },
+        "x.ai/memoryMode": "legacy"
+       }
+      }
+     }
+    },
+    {
+     "dt": 2.59,
+     "dir": "note",
+     "line": {
+      "session_A": "A",
+      "session_B": "B",
+      "B_model_at_new": "minicpm-local",
+      "B_effort_at_new": "minimal"
+     }
+    },
+    {
+     "dt": 2.59,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "method": "session/set_config_option",
+      "params": {
+       "sessionId": "B",
+       "configId": "model",
+       "value": "glm-cloud"
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+       "configOptions": [
+        {
+         "id": "model",
+         "name": "Model",
+         "category": "model",
+         "type": "select",
+         "currentValue": "glm-cloud",
+         "options": [
+          {
+           "value": "glm-cloud",
+           "name": "glm-5.3-flash:cloud"
+          },
+          {
+           "value": "minicpm-local",
+           "name": "minicpm5-custom:latest"
+          }
+         ]
+        },
+        {
+         "id": "reasoning_effort",
+         "name": "Reasoning Effort",
+         "category": "thought_level",
+         "type": "select",
+         "currentValue": "minimal",
+         "options": [
+          {
+           "value": "minimal",
+           "name": "Minimal"
+          },
+          {
+           "value": "low",
+           "name": "Low"
+          },
+          {
+           "value": "medium",
+           "name": "Medium"
+          },
+          {
+           "value": "high",
+           "name": "High"
+          },
+          {
+           "value": "xhigh",
+           "name": "X-High"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "session/set_config_option",
+      "params": {
+       "sessionId": "B",
+       "configId": "reasoning_effort",
+       "value": "low"
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "B",
+       "update": {
+        "sessionUpdate": "config_option_update",
+        "configOptions": [
+         {
+          "id": "model",
+          "name": "Model",
+          "category": "model",
+          "type": "select",
+          "currentValue": "glm-cloud",
+          "options": [
+           {
+            "value": "glm-cloud",
+            "name": "glm-5.3-flash:cloud"
+           },
+           {
+            "value": "minicpm-local",
+            "name": "minicpm5-custom:latest"
+           }
+          ]
+         },
+         {
+          "id": "reasoning_effort",
+          "name": "Reasoning Effort",
+          "category": "thought_level",
+          "type": "select",
+          "currentValue": "minimal",
+          "options": [
+           {
+            "value": "minimal",
+            "name": "Minimal"
+           },
+           {
+            "value": "low",
+            "name": "Low"
+           },
+           {
+            "value": "medium",
+            "name": "Medium"
+           },
+           {
+            "value": "high",
+            "name": "High"
+           },
+           {
+            "value": "xhigh",
+            "name": "X-High"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+       "configOptions": [
+        {
+         "id": "model",
+         "name": "Model",
+         "category": "model",
+         "type": "select",
+         "currentValue": "glm-cloud",
+         "options": [
+          {
+           "value": "glm-cloud",
+           "name": "glm-5.3-flash:cloud"
+          },
+          {
+           "value": "minicpm-local",
+           "name": "minicpm5-custom:latest"
+          }
+         ]
+        },
+        {
+         "id": "reasoning_effort",
+         "name": "Reasoning Effort",
+         "category": "thought_level",
+         "type": "select",
+         "currentValue": "low",
+         "options": [
+          {
+           "value": "minimal",
+           "name": "Minimal"
+          },
+          {
+           "value": "low",
+           "name": "Low"
+          },
+          {
+           "value": "medium",
+           "name": "Medium"
+          },
+          {
+           "value": "high",
+           "name": "High"
+          },
+          {
+           "value": "xhigh",
+           "name": "X-High"
+          }
+         ]
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "note",
+     "line": {
+      "B_model": "glm-cloud",
+      "B_effort": "low"
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "note",
+     "line": {
+      "turn": "A1"
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "session/prompt",
+      "params": {
+       "sessionId": "A",
+       "prompt": [
+        {
+         "type": "text",
+         "text": "Reply with the single word ready."
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 2.65,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "B",
+       "update": {
+        "sessionUpdate": "config_option_update",
+        "configOptions": [
+         {
+          "id": "model",
+          "name": "Model",
+          "category": "model",
+          "type": "select",
+          "currentValue": "glm-cloud",
+          "options": [
+           {
+            "value": "glm-cloud",
+            "name": "glm-5.3-flash:cloud"
+           },
+           {
+            "value": "minicpm-local",
+            "name": "minicpm5-custom:latest"
+           }
+          ]
+         },
+         {
+          "id": "reasoning_effort",
+          "name": "Reasoning Effort",
+          "category": "thought_level",
+          "type": "select",
+          "currentValue": "low",
+          "options": [
+           {
+            "value": "minimal",
+            "name": "Minimal"
+           },
+           {
+            "value": "low",
+            "name": "Low"
+           },
+           {
+            "value": "medium",
+            "name": "Medium"
+           },
+           {
+            "value": "high",
+            "name": "High"
+           },
+           {
+            "value": "xhigh",
+            "name": "X-High"
+           }
+          ]
+         }
+        ]
+       }
+      }
+     }
+    },
+    {
+     "dt": 4.09,
+     "dir": "in",
+     "chunks": 2,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "Ready."
+        }
+       },
+       "_meta": {
+        "totalTokens": 137,
+        "eventId": "A-6",
+        "promptId": "<id-3>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 4.37,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+       "stopReason": "end_turn",
+       "_meta": {
+        "sessionId": "A",
+        "requestId": "<id-3>",
+        "promptId": "<id-3>",
+        "totalTokens": 10601,
+        "modelId": "minicpm5-custom:latest",
+        "inputTokens": 10552,
+        "outputTokens": 49,
+        "cachedReadTokens": 4,
+        "reasoningTokens": 0,
+        "usage": {
+         "inputTokens": 10552,
+         "outputTokens": 49,
+         "totalTokens": 10601,
+         "cachedReadTokens": 4,
+         "cacheCreationTokens": 0,
+         "reasoningTokens": 0,
+         "modelCalls": 1,
+         "modelUsage": {
+          "minicpm5-custom:latest": {
+           "inputTokens": 10552,
+           "outputTokens": 49,
+           "totalTokens": 10601,
+           "cachedReadTokens": 4,
+           "cacheCreationTokens": 0,
+           "reasoningTokens": 0,
+           "modelCalls": 1
+          }
+         },
+         "numTurns": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 4.37,
+     "dir": "note",
+     "line": {
+      "turn": "B1"
+     }
+    },
+    {
+     "dt": 4.37,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "session/prompt",
+      "params": {
+       "sessionId": "B",
+       "prompt": [
+        {
+         "type": "text",
+         "text": "Reply with the single word ready."
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 5.53,
+     "dir": "in",
+     "chunks": 1,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "B",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "ready"
+        }
+       },
+       "_meta": {
+        "totalTokens": 137,
+        "eventId": "B-14",
+        "promptId": "<id-4>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 5.82,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+       "stopReason": "end_turn",
+       "_meta": {
+        "sessionId": "B",
+        "requestId": "<id-4>",
+        "promptId": "<id-4>",
+        "totalTokens": 11279,
+        "modelId": "glm-5.3-flash:cloud",
+        "inputTokens": 11276,
+        "outputTokens": 3,
+        "cachedReadTokens": 0,
+        "reasoningTokens": 0,
+        "usage": {
+         "inputTokens": 11276,
+         "outputTokens": 3,
+         "totalTokens": 11279,
+         "cachedReadTokens": 0,
+         "cacheCreationTokens": 0,
+         "reasoningTokens": 0,
+         "modelCalls": 1,
+         "modelUsage": {
+          "glm-5.3-flash": {
+           "inputTokens": 11276,
+           "outputTokens": 3,
+           "totalTokens": 11279,
+           "cachedReadTokens": 0,
+           "cacheCreationTokens": 0,
+           "reasoningTokens": 0,
+           "modelCalls": 1
+          }
+         },
+         "numTurns": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 5.82,
+     "dir": "note",
+     "line": {
+      "turn": "A2"
+     }
+    },
+    {
+     "dt": 5.82,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "session/prompt",
+      "params": {
+       "sessionId": "A",
+       "prompt": [
+        {
+         "type": "text",
+         "text": "Reply with the single word ready."
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 6.48,
+     "dir": "in",
+     "chunks": 2,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "Ready."
+        }
+       },
+       "_meta": {
+        "totalTokens": 10616,
+        "eventId": "A-21",
+        "promptId": "<id-5>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 6.7,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+       "stopReason": "end_turn",
+       "_meta": {
+        "sessionId": "A",
+        "requestId": "<id-5>",
+        "promptId": "<id-5>",
+        "totalTokens": 10663,
+        "modelId": "minicpm5-custom:latest",
+        "inputTokens": 10579,
+        "outputTokens": 84,
+        "cachedReadTokens": 10558,
+        "reasoningTokens": 0,
+        "usage": {
+         "inputTokens": 10579,
+         "outputTokens": 84,
+         "totalTokens": 10663,
+         "cachedReadTokens": 10558,
+         "cacheCreationTokens": 0,
+         "reasoningTokens": 0,
+         "modelCalls": 1,
+         "modelUsage": {
+          "minicpm5-custom:latest": {
+           "inputTokens": 10579,
+           "outputTokens": 84,
+           "totalTokens": 10663,
+           "cachedReadTokens": 10558,
+           "cacheCreationTokens": 0,
+           "reasoningTokens": 0,
+           "modelCalls": 1
+          }
+         },
+         "numTurns": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 6.7,
+     "dir": "note",
+     "line": {
+      "turn": "A3 and B2 at once"
+     }
+    },
+    {
+     "dt": 6.7,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "method": "session/prompt",
+      "params": {
+       "sessionId": "A",
+       "prompt": [
+        {
+         "type": "text",
+         "text": "Reply with the single word ready."
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 6.7,
+     "dir": "out",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "method": "session/prompt",
+      "params": {
+       "sessionId": "B",
+       "prompt": [
+        {
+         "type": "text",
+         "text": "Reply with the single word ready."
+        }
+       ]
+      }
+     }
+    },
+    {
+     "dt": 7.51,
+     "dir": "in",
+     "chunks": 1,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "B",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "ready"
+        }
+       },
+       "_meta": {
+        "totalTokens": 11294,
+        "eventId": "B-31",
+        "promptId": "<id-6>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 7.74,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+       "stopReason": "end_turn",
+       "_meta": {
+        "sessionId": "B",
+        "requestId": "<id-6>",
+        "promptId": "<id-6>",
+        "totalTokens": 11299,
+        "modelId": "glm-5.3-flash:cloud",
+        "inputTokens": 11296,
+        "outputTokens": 3,
+        "cachedReadTokens": 11136,
+        "reasoningTokens": 0,
+        "usage": {
+         "inputTokens": 11296,
+         "outputTokens": 3,
+         "totalTokens": 11299,
+         "cachedReadTokens": 11136,
+         "cacheCreationTokens": 0,
+         "reasoningTokens": 0,
+         "modelCalls": 1,
+         "modelUsage": {
+          "glm-5.3-flash": {
+           "inputTokens": 11296,
+           "outputTokens": 3,
+           "totalTokens": 11299,
+           "cachedReadTokens": 11136,
+           "cacheCreationTokens": 0,
+           "reasoningTokens": 0,
+           "modelCalls": 1
+          }
+         },
+         "numTurns": 1
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 11.28,
+     "dir": "in",
+     "chunks": 2,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "Ready.\n"
+        }
+       },
+       "_meta": {
+        "totalTokens": 10678,
+        "eventId": "A-36",
+        "promptId": "<id-7>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 11.52,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "tool_call",
+        "toolCallId": "CksMPTIodtERxu3DD3O2jle8gQT9kepX",
+        "title": "use_tool",
+        "rawInput": {
+         "tool_name": "",
+         "tool_input": {}
+        },
+        "_meta": {
+         "x.ai/tool": {
+          "version": 1,
+          "name": "use_tool",
+          "kind": "use_tool",
+          "namespace": "grok_build",
+          "label": "Use Tool",
+          "read_only": false
+         }
+        }
+       },
+       "_meta": {
+        "totalTokens": 10665,
+        "eventId": "A-39",
+        "promptId": "<id-7>",
+        "updateType": "ToolCall",
+        "updateParams": {
+         "toolCallId": "CksMPTIodtERxu3DD3O2jle8gQT9kepX",
+         "title": "use_tool",
+         "kind": "Other",
+         "status": "Pending"
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 11.61,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "tool_call_update",
+        "toolCallId": "CksMPTIodtERxu3DD3O2jle8gQT9kepX",
+        "status": "failed",
+        "content": [
+         {
+          "type": "content",
+          "content": {
+           "type": "text",
+           "text": "Hook denied: BVN-DENY:  is not served here."
+          }
+         }
+        ]
+       },
+       "_meta": {
+        "totalTokens": 10665,
+        "eventId": "A-41",
+        "promptId": "<id-7>",
+        "updateType": "ToolCallUpdate",
+        "updateParams": {
+         "toolCallId": "CksMPTIodtERxu3DD3O2jle8gQT9kepX",
+         "status": "Failed"
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 12.28,
+     "dir": "in",
+     "chunks": 8,
+     "line": {
+      "jsonrpc": "2.0",
+      "method": "session/update",
+      "params": {
+       "sessionId": "A",
+       "update": {
+        "sessionUpdate": "agent_message_chunk",
+        "content": {
+         "type": "text",
+         "text": "The single word is:\n\nReady."
+        }
+       },
+       "_meta": {
+        "totalTokens": 10675,
+        "eventId": "A-45",
+        "promptId": "<id-7>",
+        "updateType": "AgentMessageChunk",
+        "chunkId": 1
+       }
+      }
+     }
+    },
+    {
+     "dt": 12.56,
+     "dir": "in",
+     "line": {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+       "stopReason": "end_turn",
+       "_meta": {
+        "sessionId": "A",
+        "requestId": "<id-7>",
+        "promptId": "<id-7>",
+        "totalTokens": 10832,
+        "modelId": "minicpm5-custom:latest",
+        "inputTokens": 10659,
+        "outputTokens": 173,
+        "cachedReadTokens": 10604,
+        "reasoningTokens": 0,
+        "usage": {
+         "inputTokens": 21265,
+         "outputTokens": 232,
+         "totalTokens": 21497,
+         "cachedReadTokens": 21189,
+         "cacheCreationTokens": 0,
+         "reasoningTokens": 0,
+         "modelCalls": 2,
+         "modelUsage": {
+          "minicpm5-custom:latest": {
+           "inputTokens": 21265,
+           "outputTokens": 232,
+           "totalTokens": 21497,
+           "cachedReadTokens": 21189,
+           "cacheCreationTokens": 0,
+           "reasoningTokens": 0,
+           "modelCalls": 2
+          }
+         },
+         "numTurns": 2
+        }
+       }
+      }
+     }
+    },
+    {
+     "dt": 17.24,
+     "dir": "end",
+     "line": {
+      "exit": 0
+     }
+    }
+   ],
+   "hook": [
+    {
+     "dt": 11.6,
+     "session": "A",
+     "parent": "",
+     "is_coordinator": false,
+     "tool": "",
+     "decision": "deny_other",
+     "input": {
+      "hookEventName": "pre_tool_use",
+      "sessionId": "A",
+      "cwd": "<run>\\work",
+      "workspaceRoot": "<repo>/",
+      "transcriptPath": "<run>\\home\\sessions\\<run folder, URL-encoded>\\A\\updates.jsonl",
+      "permissionMode": "default",
+      "toolName": "",
+      "toolUseId": "CksMPTIodtERxu3DD3O2jle8gQT9kepX",
+      "toolInput": {
+       "tool_name": "",
+       "tool_input": {}
+      },
+      "toolInputTruncated": false,
+      "hook_event_name": "PreToolUse",
+      "session_id": "A",
+      "transcript_path": "<run>\\home\\sessions\\<run folder, URL-encoded>\\A\\updates.jsonl",
+      "permission_mode": "default",
+      "tool_name": "",
+      "tool_input": {
+       "tool_name": "",
+       "tool_input": {}
+      },
+      "tool_use_id": "CksMPTIodtERxu3DD3O2jle8gQT9kepX"
+     },
+     "answer": {
+      "decision": "deny",
+      "reason": "BVN-DENY:  is not served here."
+     }
+    }
+   ],
+   "mcp": [],
+   "model_requests": [
+    {
+     "n": 1,
+     "dt": 1.65,
+     "request_line": "GET /",
+     "session": "",
+     "model": null,
+     "effort": null,
+     "tools": [],
+     "roles": [],
+     "answer": {
+      "status": 200,
+      "bytes": 17,
+      "dt": 1.68
+     }
+    },
+    {
+     "n": 2,
+     "dt": 2.87,
+     "request_line": "POST /v1/chat/completions",
+     "session": "",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "session_title"
+     ],
+     "roles": [
+      "system",
+      "user"
+     ],
+     "kind": "title",
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 24457,
+      "dt": 3.47
+     }
+    },
+    {
+     "n": 3,
+     "dt": 3.24,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 11651,
+      "dt": 4.1
+     }
+    },
+    {
+     "n": 4,
+     "dt": 4.37,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "summary",
+     "last_user_text": "<system-reminder>Write an ultra-short dashboard line that captures the AGENT'S REPLY for the last turn only — everything after the user message beginning: \"user_query Reply with the single word ready.",
+     "answer": {
+      "status": 200,
+      "bytes": 8540,
+      "dt": 4.59
+     }
+    },
+    {
+     "n": 5,
+     "dt": 4.53,
+     "request_line": "POST /v1/chat/completions",
+     "session": "",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "session_title"
+     ],
+     "roles": [
+      "system",
+      "user"
+     ],
+     "kind": "title",
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 24101,
+      "dt": 4.96
+     }
+    },
+    {
+     "n": 6,
+     "dt": 4.69,
+     "request_line": "POST /v1/chat/completions",
+     "session": "B",
+     "model": "glm-5.3-flash:cloud",
+     "effort": "low",
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 924,
+      "dt": 5.6
+     }
+    },
+    {
+     "n": 7,
+     "dt": 5.82,
+     "request_line": "POST /v1/chat/completions",
+     "session": "B",
+     "model": "glm-5.3-flash:cloud",
+     "effort": "low",
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "summary",
+     "last_user_text": "<system-reminder>Write an ultra-short dashboard line that captures the AGENT'S REPLY for the last turn only — everything after the user message beginning: \"user_query Reply with the single word ready.",
+     "answer": {
+      "status": 200,
+      "bytes": 928,
+      "dt": 6.57
+     }
+    },
+    {
+     "n": 8,
+     "dt": 6.07,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 19925,
+      "dt": 6.49
+     }
+    },
+    {
+     "n": 9,
+     "dt": 6.7,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "summary",
+     "last_user_text": "<system-reminder>Write an ultra-short dashboard line that captures the AGENT'S REPLY for the last turn only — everything after the user message beginning: \"user_query Reply with the single word ready.",
+     "answer": {
+      "closed_by_cli": "ConnectionAbortedError"
+     }
+    },
+    {
+     "n": 10,
+     "dt": 6.7,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "title",
+     "last_user_text": "<system-reminder>Generate a session title for the conversation above. It should be a short and distinctive 5-10 word descriptive title capturing what this session is actually about (the main task or t",
+     "answer": {
+      "status": 200,
+      "bytes": 337332,
+      "dt": 11.01
+     }
+    },
+    {
+     "n": 11,
+     "dt": 6.96,
+     "request_line": "POST /v1/chat/completions",
+     "session": "B",
+     "model": "glm-5.3-flash:cloud",
+     "effort": "low",
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 928,
+      "dt": 7.57
+     }
+    },
+    {
+     "n": 12,
+     "dt": 7.07,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 8933,
+      "dt": 11.43
+     }
+    },
+    {
+     "n": 14,
+     "dt": 7.74,
+     "request_line": "POST /v1/chat/completions",
+     "session": "B",
+     "model": "glm-5.3-flash:cloud",
+     "effort": "low",
+     "tools": [],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "title",
+     "last_user_text": "<system-reminder>Generate a session title for the conversation above. It should be a short and distinctive 5-10 word descriptive title capturing what this session is actually about (the main task or t",
+     "answer": {
+      "status": 200,
+      "bytes": 1364,
+      "dt": 8.87
+     }
+    },
+    {
+     "n": 13,
+     "dt": 7.74,
+     "request_line": "POST /v1/chat/completions",
+     "session": "B",
+     "model": "glm-5.3-flash:cloud",
+     "effort": "low",
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user"
+     ],
+     "kind": "summary",
+     "last_user_text": "<system-reminder>Write an ultra-short dashboard line that captures the AGENT'S REPLY for the last turn only — everything after the user message beginning: \"user_query Reply with the single word ready.",
+     "answer": {
+      "status": 200,
+      "bytes": 928,
+      "dt": 8.59
+     }
+    },
+    {
+     "n": 15,
+     "dt": 11.63,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "tool"
+     ],
+     "last_user_text": "<user_query>\nReply with the single word ready.\n</user_query>",
+     "answer": {
+      "status": 200,
+      "bytes": 40870,
+      "dt": 12.31
+     }
+    },
+    {
+     "n": 16,
+     "dt": 12.56,
+     "request_line": "POST /v1/chat/completions",
+     "session": "A",
+     "model": "minicpm5-custom:latest",
+     "effort": null,
+     "tools": [
+      "run_terminal_command",
+      "read_file",
+      "search_replace",
+      "list_dir",
+      "grep",
+      "kill_command_or_subagent",
+      "todo_write",
+      "get_command_or_subagent_output",
+      "spawn_subagent",
+      "scheduler_create",
+      "scheduler_delete",
+      "scheduler_list",
+      "monitor",
+      "search_tool",
+      "use_tool",
+      "workflow",
+      "enter_plan_mode",
+      "exit_plan_mode",
+      "ask_user_question",
+      "send_feedback",
+      "web_search",
+      "image_gen",
+      "image_edit",
+      "image_to_video",
+      "reference_to_video",
+      "write"
+     ],
+     "roles": [
+      "system",
+      "user",
+      "user",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "user",
+      "assistant",
+      "tool",
+      "assistant",
+      "user"
+     ],
+     "kind": "summary",
+     "last_user_text": "<system-reminder>Write an ultra-short dashboard line that captures the AGENT'S REPLY for the last turn only — everything after the user message beginning: \"user_query Reply with the single word ready.",
+     "answer": {
+      "status": 200,
+      "bytes": 53116,
+      "dt": 13.4
+     }
+    }
+   ]
+  }
+ ]
+}

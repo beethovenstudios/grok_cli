@@ -1,0 +1,75 @@
+{
+  "events": [
+    {
+      "call": {
+        "args": {
+          "limit": 10,
+          "query": "bvn echo"
+        },
+        "call_id": "TOOL-USE-21",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "",
+        "rewrite_key": "",
+        "served": "",
+        "served_args": {},
+        "served_tool": "",
+        "session_call": "call-1",
+        "spawn": "",
+        "tool": "search_tool"
+      }
+    },
+    {
+      "call": {
+        "args": {
+          "tool_input": {
+            "text": "C11-ECHO-ALLOW"
+          },
+          "tool_name": "bvn__echo"
+        },
+        "call_id": "TOOL-USE-22",
+        "caller": "call-1",
+        "hook": "tool",
+        "mcp_server": "bvn",
+        "rewrite_key": "",
+        "served": "echo",
+        "served_args": {},
+        "served_tool": "",
+        "session_call": "call-1",
+        "spawn": "",
+        "tool": "use_tool"
+      }
+    },
+    {
+      "call": {
+        "call_id": "TOOL-USE-22",
+        "caller": "call-1",
+        "hook": "after_tool",
+        "session_call": "call-1",
+        "tool": "bvn__echo"
+      }
+    }
+  ],
+  "failure": "",
+  "learned": {},
+  "logged": [],
+  "state": {
+    "pending": {},
+    "sessions": {
+      "SESSION-1": {
+        "call": "call-1",
+        "coordinator": false,
+        "model": "minicpm5-local",
+        "offered": [
+          "grok-4.6",
+          "grok-4.5",
+          "minicpm5-local"
+        ],
+        "reply": "",
+        "seen": [],
+        "server": ""
+      }
+    }
+  },
+  "then": null
+}

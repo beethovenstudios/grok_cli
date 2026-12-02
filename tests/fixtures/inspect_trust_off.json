@@ -1,0 +1,15 @@
+{
+  "grokVersion": "1.0.25",
+  "cwd": "<project>\\child",
+  "projectRoot": "<project>/",
+  "projectTrusted": true,
+  "projectInstructions": [
+    {
+      "path": "<project>\\Agents.md",
+      "scope": "project",
+      "fileType": "agents_md",
+      "sizeBytes": 67,
+      "approxTokens": 16
+    }
+  ]
+}

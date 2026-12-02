@@ -1,0 +1,12 @@
+recorded: 2026-11-19, by hand on the recording machine, from PowerShell on the Windows PATH (System32 tar first), stdin closed (< NUL).
+how: `grok update` was run once on a CLI that was already current (it had just been updated by the same command), then `grok --version` was read for version.txt.
+check_files: update_check_behind.json and update_check_current.json are the output of `grok update --check --json` taken the same day, by the same means, before the update (1.0.25) and after it (1.0.89).
+command: grok update
+exit_code: 0
+seconds: 1
+asked_anything: no
+raised_rights: no
+program_time_changed: False
+version: grok 1.0.89 (28be5bb1bf65) [stable]
+--- output
+Already up to date (1.0.89).

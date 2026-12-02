@@ -1,0 +1,95 @@
+{
+  "events": [
+    {
+      "model": "",
+      "name": "init",
+      "own": [
+        "read_file",
+        "search_tool",
+        "use_tool"
+      ],
+      "served": [],
+      "servers": []
+    },
+    {
+      "call_id": "TOOL-USE-1",
+      "caller": "",
+      "name": "tool_seen",
+      "tool": "read_file"
+    },
+    {
+      "call_id": "TOOL-USE-1",
+      "caller": "",
+      "name": "tool_done"
+    },
+    {
+      "name": "reply_delta",
+      "text": "The"
+    },
+    {
+      "name": "reply_delta",
+      "text": " dec"
+    },
+    {
+      "name": "reply_delta",
+      "text": "oy"
+    },
+    {
+      "name": "reply_delta",
+      "text": " word"
+    },
+    {
+      "name": "reply_delta",
+      "text": " is"
+    },
+    {
+      "name": "reply_delta",
+      "text": " MAG"
+    },
+    {
+      "name": "reply_delta",
+      "text": "P"
+    },
+    {
+      "name": "reply_delta",
+      "text": "IE"
+    },
+    {
+      "name": "reply_delta",
+      "text": "-"
+    },
+    {
+      "name": "reply_delta",
+      "text": "4"
+    },
+    {
+      "name": "reply_delta",
+      "text": "."
+    },
+    {
+      "name": "reply",
+      "text": "The decoy word is MAGPIE-4."
+    },
+    {
+      "cached": 3086,
+      "input": 3133,
+      "name": "usage",
+      "output": 152
+    },
+    {
+      "name": "turn_end"
+    }
+  ],
+  "failure": "",
+  "logged": [],
+  "state": {
+    "call_timeout_s": 600,
+    "init": true,
+    "mode": "text",
+    "model": "",
+    "reply": "The decoy word is MAGPIE-4.",
+    "seen": [
+      "TOOL-USE-1"
+    ]
+  }
+}

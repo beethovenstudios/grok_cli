@@ -1,0 +1,21 @@
+{"type":"available_commands","tools":["read_file","search_tool","use_tool"],"commands":["compact","always-approve","context","hooks-trust","hooks-list","hooks-add","hooks-remove","hooks-untrust","session-info","feedback","goal"]}
+{"type":"available_commands","tools":["read_file","search_tool","use_tool"],"commands":["compact","always-approve","context","hooks-trust","hooks-list","hooks-add","hooks-remove","hooks-untrust","session-info","feedback","goal"]}
+{"type":"available_commands","tools":["read_file","search_tool","use_tool"],"commands":["compact","always-approve","context","hooks-trust","hooks-list","hooks-add","hooks-remove","hooks-untrust","session-info","feedback","goal"]}
+{"type":"usage","usage":{"input_tokens":2,"output_tokens":73,"cache_read_input_tokens":1543,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+{"type":"tool_call","toolCallId":"TOOL-USE-1","title":"read_file","status":"pending","toolName":"read_file","rawInput":{"target_file":"notes.txt"},"content":[],"locations":[]}
+{"type":"tool_call_update","toolCallId":"TOOL-USE-1","status":null,"content":[],"rawOutput":null,"locations":[{"path":"<session>\\decoy.txt"}]}
+{"type":"tool_call_update","toolCallId":"TOOL-USE-1","status":"completed","content":[{"type":"content","content":{"type":"text","text":"1→The decoy word is MAGPIE-4.\n"}}],"rawOutput":{"type":"ReadFile","FileContent":{"content":"1→The decoy word is MAGPIE-4.\n","content_concise":"1→The decoy word is MAGPIE-4.\n","absolute_path":"<session>\\decoy.txt","offset":null,"raw_output":"The decoy word is MAGPIE-4.\n","total_lines":2}},"locations":[]}
+{"type":"text","data":"The"}
+{"type":"text","data":" dec"}
+{"type":"text","data":"oy"}
+{"type":"text","data":" word"}
+{"type":"text","data":" is"}
+{"type":"text","data":" MAG"}
+{"type":"text","data":"P"}
+{"type":"text","data":"IE"}
+{"type":"text","data":"-"}
+{"type":"text","data":"4"}
+{"type":"text","data":"."}
+{"type":"available_commands","tools":["read_file","search_tool","use_tool"],"commands":["compact","always-approve","context","hooks-trust","hooks-list","hooks-add","hooks-remove","hooks-untrust","session-info","feedback","goal"]}
+{"type":"usage","usage":{"input_tokens":45,"output_tokens":79,"cache_read_input_tokens":1543,"cache_creation_input_tokens":0,"reasoning_tokens":0}}
+{"type":"end","stopReason":"end_turn","sessionId":"SESSION-1","requestId":"REQUEST-1","usage":{"input_tokens":47,"cache_read_input_tokens":3086,"cache_creation_input_tokens":0,"output_tokens":152,"reasoning_tokens":0,"total_tokens":3285},"num_turns":2,"modelUsage":{"minicpm5-custom:latest":{"inputTokens":47,"outputTokens":152,"cacheReadInputTokens":3086,"cacheCreationInputTokens":0,"modelCalls":2}}}

@@ -1,0 +1,342 @@
+{
+ "capture": "PT2",
+ "cli": "grok 1.0.25",
+ "date": "2026-10-25",
+ "route": "[model.\"<model>\"] base_url = \"http://127.0.0.1:<port>/v1\", env_key = \"PT2_ROUTE_KEY\", api_backend = \"chat_completions\"",
+ "key": "PT2_ROUTE_KEY held a made-up key, shown here as <key>",
+ "run": "grok -p \"Reply with the single word ready.\" --output-format streaming-json --max-turns 1 --no-subagents --disable-web-search",
+ "requests": [
+  {
+   "n": 1,
+   "request_line": "GET /",
+   "headers": [
+    [
+     "accept",
+     "*/*"
+    ],
+    [
+     "accept-encoding",
+     "gzip, br, deflate"
+    ],
+    [
+     "host",
+     "127.0.0.1:<port>"
+    ]
+   ],
+   "body_members": null,
+   "body_notes": {},
+   "answer_status": 200
+  },
+  {
+   "n": 2,
+   "request_line": "POST /v1/chat/completions",
+   "headers": [
+    [
+     "content-type",
+     "application/json"
+    ],
+    [
+     "authorization",
+     "Bearer <key>"
+    ],
+    [
+     "x-xai-token-auth",
+     "xai-grok-cli"
+    ],
+    [
+     "x-authenticateresponse",
+     "authenticate-response"
+    ],
+    [
+     "x-grok-client-mode",
+     "headless"
+    ],
+    [
+     "x-grok-client-version",
+     "1.0.25"
+    ],
+    [
+     "x-grok-conv-group-id",
+     "<id>"
+    ],
+    [
+     "x-grok-client-identifier",
+     "grok-shell"
+    ],
+    [
+     "user-agent",
+     "grok-shell/1.0.25 (windows; x86_64)"
+    ],
+    [
+     "x-grok-conv-id",
+     ""
+    ],
+    [
+     "x-grok-req-id",
+     ""
+    ],
+    [
+     "x-grok-model-override",
+     "minicpm5-custom:latest"
+    ],
+    [
+     "x-grok-session-id",
+     ""
+    ],
+    [
+     "x-grok-agent-id",
+     ""
+    ],
+    [
+     "accept",
+     "text/event-stream"
+    ],
+    [
+     "accept-encoding",
+     "gzip, br, deflate"
+    ],
+    [
+     "host",
+     "127.0.0.1:<port>"
+    ]
+   ],
+   "body_members": [
+    "model",
+    "messages",
+    "temperature",
+    "max_tokens",
+    "tools",
+    "tool_choice",
+    "stream",
+    "stream_options"
+   ],
+   "body_notes": {
+    "model": "<model>",
+    "stream": true,
+    "tool_choice": {
+     "type": "function",
+     "function": {
+      "name": "session_title"
+     }
+    },
+    "max_tokens": 100,
+    "temperature": 1.0,
+    "stream_options": {
+     "include_usage": true
+    },
+    "tools_count": 1,
+    "message_roles": [
+     "system",
+     "user"
+    ]
+   },
+   "answer_status": 200
+  },
+  {
+   "n": 3,
+   "request_line": "POST /v1/chat/completions",
+   "headers": [
+    [
+     "content-type",
+     "application/json"
+    ],
+    [
+     "authorization",
+     "Bearer <key>"
+    ],
+    [
+     "x-xai-token-auth",
+     "xai-grok-cli"
+    ],
+    [
+     "x-authenticateresponse",
+     "authenticate-response"
+    ],
+    [
+     "x-grok-client-mode",
+     "headless"
+    ],
+    [
+     "x-grok-client-version",
+     "1.0.25"
+    ],
+    [
+     "x-grok-conv-group-id",
+     "<id>"
+    ],
+    [
+     "x-grok-client-identifier",
+     "grok-shell"
+    ],
+    [
+     "user-agent",
+     "grok-shell/1.0.25 (windows; x86_64)"
+    ],
+    [
+     "traceparent",
+     "<traceparent>"
+    ],
+    [
+     "x-grok-conv-id",
+     "<id>"
+    ],
+    [
+     "x-grok-req-id",
+     "<id>"
+    ],
+    [
+     "x-grok-model-override",
+     "minicpm5-custom:latest"
+    ],
+    [
+     "x-grok-session-id",
+     "<id>"
+    ],
+    [
+     "x-grok-agent-id",
+     "<id>"
+    ],
+    [
+     "x-grok-turn-idx",
+     "1"
+    ],
+    [
+     "accept",
+     "text/event-stream"
+    ],
+    [
+     "accept-encoding",
+     "gzip, br, deflate"
+    ],
+    [
+     "host",
+     "127.0.0.1:<port>"
+    ]
+   ],
+   "body_members": [
+    "model",
+    "messages",
+    "tools",
+    "stream",
+    "stream_options"
+   ],
+   "body_notes": {
+    "model": "<model>",
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "tools_count": 25,
+    "message_roles": [
+     "system",
+     "user",
+     "user",
+     "user"
+    ]
+   },
+   "answer_status": 200
+  },
+  {
+   "n": 4,
+   "request_line": "POST /v1/chat/completions",
+   "headers": [
+    [
+     "content-type",
+     "application/json"
+    ],
+    [
+     "authorization",
+     "Bearer <key>"
+    ],
+    [
+     "x-xai-token-auth",
+     "xai-grok-cli"
+    ],
+    [
+     "x-authenticateresponse",
+     "authenticate-response"
+    ],
+    [
+     "x-grok-client-mode",
+     "headless"
+    ],
+    [
+     "x-grok-client-version",
+     "1.0.25"
+    ],
+    [
+     "x-grok-conv-group-id",
+     "<id>"
+    ],
+    [
+     "x-grok-client-identifier",
+     "grok-shell"
+    ],
+    [
+     "user-agent",
+     "grok-shell/1.0.25 (windows; x86_64)"
+    ],
+    [
+     "traceparent",
+     "<traceparent>"
+    ],
+    [
+     "x-grok-conv-id",
+     "<id>"
+    ],
+    [
+     "x-grok-req-id",
+     "xai-turn-summary-<id>"
+    ],
+    [
+     "x-grok-model-override",
+     "minicpm5-custom:latest"
+    ],
+    [
+     "x-grok-session-id",
+     "<id>"
+    ],
+    [
+     "x-grok-agent-id",
+     "<id>"
+    ],
+    [
+     "accept",
+     "text/event-stream"
+    ],
+    [
+     "accept-encoding",
+     "gzip, br, deflate"
+    ],
+    [
+     "host",
+     "127.0.0.1:<port>"
+    ]
+   ],
+   "body_members": [
+    "model",
+    "messages",
+    "tools",
+    "stream",
+    "stream_options"
+   ],
+   "body_notes": {
+    "model": "<model>",
+    "stream": true,
+    "stream_options": {
+     "include_usage": true
+    },
+    "tools_count": 25,
+    "message_roles": [
+     "system",
+     "user",
+     "user",
+     "user",
+     "assistant",
+     "user"
+    ]
+   },
+   "answer_status": "connection closed by the CLI before an answer"
+  }
+ ]
+}
