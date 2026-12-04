@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "保留 Grok 自带的技能",
         "web_grok_cli__bundled_skills_help": "关闭:Grok 自带的技能会被隐藏,因此它们的列表(约 2,700 个 token)不会随每次调用发送;Beethoven 会话中没有能使用它们的工具。从下次加载起生效。",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "开启:路由所定义的每个模型都使用 Grok 为其自身工具提供的更简短描述。从下次加载起生效。"
+        "web_grok_cli__concise_tool_descriptions_help": "开启:路由所定义的每个模型都使用 Grok 为其自身工具提供的更简短描述。从下次加载起生效。",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "此 CLI 每次启动都会检查您的 Claude Code 插件文件夹 ~/.claude/plugins/，即使已关闭其 Claude 读取器也是如此，且没有任何设置可以阻止。即使只使用您自己的模型，它在启动时也会向 x.ai 请求其模型列表。"
     }
 }

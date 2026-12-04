@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "Keep Grok's bundled skills",
         "web_grok_cli__bundled_skills_help": "Off: the skills that come with Grok are hidden, so their list (about 2,700 tokens) is not sent with every call; a Beethoven session has no tool that could use them. Takes effect from the next load.",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "On: every model a route defines uses Grok's shorter descriptions of its own tools. Takes effect from the next load."
+        "web_grok_cli__concise_tool_descriptions_help": "On: every model a route defines uses Grok's shorter descriptions of its own tools. Takes effect from the next load.",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "This CLI looks through your Claude Code plugin folder, ~/.claude/plugins/, every time it starts, even with its Claude readers switched off, and no setting stops that. It also asks x.ai for its model list at start-up, even when only a model of your own is in use."
     }
 }

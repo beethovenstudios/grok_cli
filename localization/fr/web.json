@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "Conserver les skills fournies avec Grok",
         "web_grok_cli__bundled_skills_help": "Désactivé : les skills fournies avec Grok sont masquées, donc leur liste (environ 2 700 tokens) n'est pas envoyée à chaque appel ; une session Beethoven n'a aucun outil qui pourrait les utiliser. Prend effet au prochain chargement.",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "Activé : chaque modèle qu'une route définit utilise les descriptions plus courtes que Grok donne de ses propres outils. Prend effet au prochain chargement."
+        "web_grok_cli__concise_tool_descriptions_help": "Activé : chaque modèle qu'une route définit utilise les descriptions plus courtes que Grok donne de ses propres outils. Prend effet au prochain chargement.",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "Cette CLI parcourt votre dossier de plugins Claude Code, ~/.claude/plugins/, à chaque démarrage, même avec ses lecteurs Claude désactivés, et aucun réglage ne l'empêche. Elle demande aussi sa liste de modèles à x.ai au démarrage, même lorsque seul un modèle de votre choix est utilisé."
     }
 }

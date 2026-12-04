@@ -373,5 +373,5 @@
     "home_switches_refused": "found by live test on 1.0.25 (compose live #11, 2026-11-09): Grok refuses a session whose profile names a subagent type (Agent(<writer>), a coordinator's) with \"Internal error\" when config.toml holds a [subagents.toggle] table, whatever its values (all true was tried); the planner's and the plain sessions, whose profiles name no subagent type, start. With the table gone and every other key of home_switches kept, the coordinator starts and the run passes. So no switch under subagents.toggle is ever written, not even one a user adds",
     "notice": "the plugin folder scan: the debug log of the plugin-folder run (c9g_plugin_dir_debug.log) shows the CLI's discovery reading the Claude plugin folder with the Claude readers off; the model list request: the session log of the runs (unified.jsonl) shows 'model catalog: fetching' and 'model catalog refresh failed' at start-up with only a local model configured"
   },
-  "notice": "This CLI looks through your Claude Code plugin folder, ~/.claude/plugins/, every time it starts, even with its Claude readers switched off, and no setting stops that. It also asks x.ai for its model list at start-up, even when only a model of your own is in use."
+  "notice": true
 }

@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "Grok 기본 제공 스킬 유지",
         "web_grok_cli__bundled_skills_help": "꺼짐: Grok에 포함된 스킬이 숨겨져 그 목록(약 2,700 토큰)이 호출마다 전송되지 않습니다. Beethoven 세션에는 이를 쓸 도구가 없습니다. 다음 로드부터 적용됩니다.",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "켜짐: 경로가 정의하는 모든 모델이 Grok이 자체 도구에 대해 제공하는 더 짧은 설명을 사용합니다. 다음 로드부터 적용됩니다."
+        "web_grok_cli__concise_tool_descriptions_help": "켜짐: 경로가 정의하는 모든 모델이 Grok이 자체 도구에 대해 제공하는 더 짧은 설명을 사용합니다. 다음 로드부터 적용됩니다.",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "이 CLI는 Claude 판독기를 꺼 두어도 시작할 때마다 Claude Code 플러그인 폴더 ~/.claude/plugins/ 를 살펴보며, 이를 막는 설정은 없습니다. 또한 자신의 모델만 사용 중일 때에도 시작할 때 x.ai에 모델 목록을 요청합니다."
     }
 }

@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "Manter as skills incluídas do Grok",
         "web_grok_cli__bundled_skills_help": "Desativado: as skills que vêm com o Grok ficam ocultas, por isso a sua lista (cerca de 2.700 tokens) não é enviada a cada chamada; uma sessão do Beethoven não tem ferramenta que as possa usar. Tem efeito a partir do próximo carregamento.",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "Ativado: cada modelo que uma rota define usa as descrições mais curtas que o Grok dá das suas próprias ferramentas. Tem efeito a partir do próximo carregamento."
+        "web_grok_cli__concise_tool_descriptions_help": "Ativado: cada modelo que uma rota define usa as descrições mais curtas que o Grok dá das suas próprias ferramentas. Tem efeito a partir do próximo carregamento.",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "Esta CLI percorre a sua pasta de plugins do Claude Code, ~/.claude/plugins/, a cada início, mesmo com os seus leitores do Claude desligados, e nenhuma configuração impede isso. Também pede ao x.ai a sua lista de modelos ao iniciar, mesmo quando apenas um modelo seu está em uso."
     }
 }

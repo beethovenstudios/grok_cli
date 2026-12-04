@@ -17,6 +17,8 @@
         "web_grok_cli__bundled_skills": "Grok 付属のスキルを残す",
         "web_grok_cli__bundled_skills_help": "オフ:Grok に付属するスキルを隠すため、その一覧(約 2,700 トークン)は呼び出しのたびには送られません。Beethoven のセッションにはそれらを使えるツールがありません。次回の読み込みから有効になります。",
         "web_grok_cli__concise_tool_descriptions": "Concise tool descriptions",
-        "web_grok_cli__concise_tool_descriptions_help": "オン:ルートが定義する各モデルは、Grok が自身のツールについて用意した短い説明を使います。次回の読み込みから有効になります。"
+        "web_grok_cli__concise_tool_descriptions_help": "オン:ルートが定義する各モデルは、Grok が自身のツールについて用意した短い説明を使います。次回の読み込みから有効になります。",
+        "web_grok_cli__display_name": "Grok",
+        "web_grok_cli__notice": "この CLI は起動のたびに、Claude の読み取りをオフにしていても、Claude Code のプラグインフォルダー ~/.claude/plugins/ を調べます。これを止める設定はありません。また、ご自身のモデルだけを使っている場合でも、起動時に x.ai にモデル一覧を問い合わせます。"
     }
 }

@@ -11,7 +11,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { AcpReplay } from "./acp_replay.mjs";
@@ -23,7 +23,10 @@ import {
   topLevelOf, updatedOf, valueOf, withGrok, withMethod,
 } from "./rig.mjs";
 
-const NOTICE = () => pluginFacts().notice;
+const NOTICE_KEY = `web_${ID}__notice`;
+const NAME_KEY = `web_${ID}__display_name`;
+/** Every language folder of the plugin's packs, each with what its web.json holds under the key (undefined: the key is missing). */
+const packWords = (key) => readdirSync(join(pluginDir, "localization")).map((lang) => [lang, JSON.parse(readFileSync(join(pluginDir, "localization", lang, "web.json"), "utf8")).web?.[key]]);
 
 // ---- the plugin on the library ----------------------------------------------------------------------------------------------------------
 
@@ -92,7 +95,7 @@ test("GrokCli.ItsRoutesComeOnlyFromItsRouteListEachAtItsOwnAddress", () =>
     assert.equal(near.base_url, "http://127.0.0.1:11434/v1");
     assert.equal(near.api_key_env, "BVN_GROK_NEAR_KEY");
     assert.equal(near.offers_import, true, "a route at an address the CLI can call natively offers the import");
-    assert.equal(near.notice, NOTICE());
+    assert.ok(!("notice" in near), "a route carries no notice; the account holds it");
     assert.equal(far.key, "plugin:grok_cli/grok-far");
     assert.equal(far.model, GLM);
     assert.equal(far.base_url, "http://127.0.0.1:9/v1");
@@ -108,8 +111,10 @@ test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
     assert.equal(status.login, true, "the account offers no login");
     assert.equal(status.install, false, "the account offers an install, which Grok has no command for");
     assert.equal(status.refresh, false, "the account offers a refresh, which Grok has no model-list command for");
-    assert.equal(status.display_name, "Grok");
-    assert.equal(status.notice, NOTICE());
+    assert.equal(status.display_name, NAME_KEY);
+    assert.equal(status.notice[0].key, NOTICE_KEY);
+    assert.equal(packWords(NAME_KEY).find(([lang]) => lang === "en")[1], "Grok");
+    for (const [lang, text] of packWords(NAME_KEY)) assert.ok(typeof text === "string" && text.length > 0, `${lang} pack holds no display name`);
     const question = (await engine.ask("account", "install_argv", {})).body;
     assert.ok(!(question.argv?.length > 0), "the plugin gave an install command");
     assert.ok(!question.install_id, "the plugin gave an install id");
@@ -1495,14 +1500,16 @@ test("GrokCli.AStopWithNoSessionYetKillsNothing", () =>
 // a model of the user's own is in use. The account hands it to the panel, and each route carries it.
 test("GrokCli.ItsFactsDeclareTheirNotice", () =>
   withGrok({ settings: { models_on: [], routes: [{ register: "grok-near", model: MODEL, base_url: "http://127.0.0.1:11434/v1" }] } }, async (rig) => {
-    const notice = NOTICE();
+    assert.equal(pluginFacts().notice, true);
+    for (const [lang, text] of packWords(NOTICE_KEY)) assert.equal(typeof text, "string", `${lang} pack holds no notice`);
+    const notice = packWords(NOTICE_KEY).find(([lang]) => lang === "en")[1];
     assert.ok(notice.includes("~/.claude/plugins/"), notice);
     assert.ok(notice.includes("x.ai"), notice);
     assert.ok(notice.includes("start"), notice);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.notice, notice, "the panel is not shown the plugin's notice");
+    assert.equal((await rig.engine.ask("account", "status", {})).body.notice[0].key, NOTICE_KEY, "the panel is not given the plugin's notice key");
     const routes = await rig.routes();
     assert.equal(routes.length, 1);
-    assert.equal(routes[0].notice, notice, "the route is not shown the plugin's notice");
+    assert.ok(!("notice" in routes[0]), "a route carries no notice; the account holds it");
   }));
 
 // ---- several agents carried in one Grok process, one recorded capture per case ------------------------------------------------------------------
