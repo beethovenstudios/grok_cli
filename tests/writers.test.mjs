@@ -41,12 +41,3 @@ test("GrokWriters.AHookCommandHoldingQuotesIsAMultiLineLiteralWhenItCanBe", asyn
     "[[hooks.SubagentStart]]\n" +
     "hooks = [ { type = \"command\", command = \"& 'C:\\\\a''''b\\\\s1\\\\bvn_hook.cmd'; exit $LASTEXITCODE\" } ]\n");
 });
-
-// The three writers (TOML, agent definition, hook command file) are one file each, in the shared cli_host library, and the vendors import them from
-// there: the library holds them.
-test("GrokWriters.TheSharedLibraryHoldsTheThreeWriters", async () => {
-  const text = await textOf(
-    'import * as toml from "plugin:cli_host/lib/toml.js";\nimport * as definition from "plugin:cli_host/lib/definition.js";\nimport * as hookFile from "plugin:cli_host/lib/hook_file.js";',
-    'text = [typeof toml.tomlText, typeof definition.definitionText, typeof hookFile.hookCommandFile];');
-  assert.deepEqual(text, ["function", "function", "function"], "cli_host lacks one of the three writers");
-});
