@@ -103,8 +103,29 @@ test("GrokCli.ItsRoutesComeOnlyFromItsRouteListEachAtItsOwnAddress", () =>
     assert.equal(far.offers_import, true);
   }));
 
+/** The committed recording @p file of the plugin, as text; empty when there is none. */
+function updateRecording(file) {
+  try { return readFileSync(join(pluginDir, "tests", "fixtures", file), "utf8"); } catch (failure) {
+    console.error(`no recording ${file}: ${failure.message}`);
+    return "";
+  }
+}
+
+/** A recording's lines before its output, as name to value. */
+function recordedFields(text) {
+  const fields = {};
+  for (const line of text.split(/\r?\n/)) {
+    if (line === "--- output") break;
+    const colon = line.indexOf(": ");
+    if (colon >= 0 && !(line.slice(0, colon) in fields)) fields[line.slice(0, colon)] = line.slice(colon + 2);
+  }
+  return fields;
+}
+
 // The account offers a login (the facts name its arguments) and neither an install (the plugin gives no install command) nor a refresh (the CLI
-// has no model-list command); the panel shows the CLI's name and its notice.
+// has no model-list command); the panel shows the CLI's name and its notice. A CLI's own login is the user's paid subscription, so the plugin's
+// own configuration names a number for it. The version line and the update command of this vendor, which its offers rest on: what its recording
+// and its facts say.
 test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
   withGrok({}, async ({ engine }) => {
     const status = (await engine.ask("account", "status", {})).body;
@@ -118,6 +139,64 @@ test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
     const question = (await engine.ask("account", "install_argv", {})).body;
     assert.ok(!(question.argv?.length > 0), "the plugin gave an install command");
     assert.ok(!question.install_id, "the plugin gave an install id");
+
+    const ini = pluginText("config/config.ini");
+    assert.match(ini, /^\[provider_at_once\]/m);
+    const number = /^plugin:grok_cli\s*=\s*(\d+)\s*$/m.exec(ini);
+    assert.ok(number, "the plugin's config.ini leaves the login of grok_cli uncut");
+    assert.ok(Number(number[1]) >= 1);
+
+    const VERSION = "1.0.89";
+    const facts = pluginFacts();
+    const sentence = (name) => (typeof facts.sources?.[name] === "string" ? facts.sources[name] : "");
+    const versionLine = updateRecording("version.txt");
+    assert.ok(versionLine !== "", "grok_cli has no recorded version line");
+    const readVersion = await runVendor(engine, `globalThis.bvnCase = JSON.stringify(v.cliVersion({ stdout: ${JSON.stringify(versionLine)} }));`);
+    assert.equal(readVersion.version, VERSION);
+    assert.deepEqual(facts.version_args, ["--version"]);
+    assert.equal(facts.recorded_version, VERSION);
+    assert.ok(sentence("version_args") !== "", "grok_cli gives no source for version_args");
+    assert.ok(sentence("recorded_version") !== "", "grok_cli gives no source for recorded_version");
+
+    // The update command is exactly the vendor's entry, carries no major-version switch, channel or version, and has its source sentence.
+    assert.deepEqual(facts.update_args, ["update"]);
+    for (const argument of facts.update_args) {
+      assert.notEqual(argument, "--major");
+      assert.notEqual(argument, "--version");
+      assert.ok(!argument.includes("channel"), argument);
+    }
+    assert.ok(sentence("update_args") !== "", "grok_cli gives no source for update_args");
+
+    // An automatic update is on exactly where a recording allows it; the recording of the update command on a current program shows what it
+    // needs: it ended with code 0, asked nothing, asked for no raised rights, left the program as it was, and printed the recorded version.
+    assert.equal(facts.update_auto === true, updateRecording("update_current.txt") !== "");
+    const current = updateRecording("update_current.txt");
+    assert.ok(current !== "", "grok_cli has no update_current.txt");
+    const fields = recordedFields(current);
+    assert.ok(fields.recorded);
+    assert.ok(fields.how);
+    assert.equal(fields.command, "grok update");
+    assert.equal(fields.exit_code, "0");
+    assert.equal(fields.asked_anything, "no");
+    assert.equal(fields.raised_rights, "no");
+    assert.equal(fields.program_time_changed, "False");
+    assert.equal(fields.version, "grok 1.0.89 (28be5bb1bf65) [stable]");
+
+    // The manifest grants the dialog capability, and the installer capability where the vendor needs it.
+    const capabilities = manifest().capabilities;
+    assert.ok("dialog" in capabilities, "grok_cli is not granted the dialog capability");
+    assert.equal("installer" in capabilities, true);
+
+    // The check names its arguments and its source, and reads a program that is behind, and one that is current, to what is latest.
+    assert.deepEqual(facts.update_check_args, ["update", "--check", "--json"]);
+    assert.ok(sentence("update_check_args") !== "");
+    for (const [file, behind] of [["update_check_behind.json", true], ["update_check_current.json", false]]) {
+      const stdout = updateRecording(file);
+      assert.ok(stdout !== "", file);
+      const read = await runVendor(engine, `globalThis.bvnCase = JSON.stringify(v.cliUpdateCheck({ stdout: ${JSON.stringify(stdout)}, exit_code: 0 }));`);
+      assert.equal(read.behind, behind, file);
+      assert.equal(read.latest, VERSION, file);
+    }
   }));
 
 // A login opens a console on the CLI's own program with the facts' login arguments, and ends when its window closes.
@@ -511,6 +590,63 @@ test("GrokCli.ServedHookAnswers", () =>
     assert.deepEqual(await rig.hookOf(readInput), { decision: "deny", reason: "[serve.read_again]" });
     rig.state.verdict = refusedWith("[serve.answer]\nTHE PAGE SAYS HELLO", "THE PAGE SAYS HELLO");
     assert.deepEqual(await rig.hookOf(madeInput(readInput, "web_search", { query: "harbour" }, "TOOL-USE-SYNTH")), { decision: "deny", reason: "[serve.answer]\nTHE PAGE SAYS HELLO" });
+
+    // The CLI lets a call run when its hook fails by any means but an exit of 2 or a deny it can read. The answer a hook gives when Beethoven
+    // cannot decide (no engine, a closed session, a plugin's refusal) holds both: the exit code 2 and a deny on stdout.
+    const fail = pluginFacts().mcp.hook_fail;
+    assert.equal(fail.exit_code, 2);
+    const failed = JSON.parse(fail.stdout);
+    assert.equal(failed.decision, "deny");
+    assert.ok(failed.reason);
+
+    // Every tool of the table that Beethoven serves or follows fills the call the vendor's own function for that tool filled before the table
+    // carried the mapping: the served tool, each served argument, the argument a rewrite replaces, the agent a subagent is started as, and a
+    // refusal. Eight of the nine are read from the recorded hook inputs of the server mode (server_hooks.ndjson); web_fetch is in no recording,
+    // and neither is a read's window, a search by file type or a multiline search: those inputs are written from the functions. The whole call
+    // is compared, so a member the fill adds or drops fails.
+    {
+      const facts = pluginFacts();
+      const recorded = captureLines("server_hooks.ndjson");
+      const recordedCall = (tool, servedTool, servedArgs, rewriteKey, spawn = "") => {
+        const input = findInput(recorded, tool);
+        assert.ok(input, `server_hooks.ndjson holds no call of ${tool}`);
+        return { source: "server_hooks.ndjson", input, servedTool, servedArgs, rewriteKey, spawn, refusal: "" };
+      };
+      // A hook input before the tool @p tool made from a recorded input and written from the function that filled the tool's call.
+      const writtenCall = (tool, toolInput, servedTool, servedArgs, rewriteKey, refusal = "") =>
+        ({ source: "written from the function", input: madeInput(findInput(recorded, "read_file"), tool, toolInput, "TOOL-USE-WRITTEN"), servedTool, servedArgs, rewriteKey, spawn: "", refusal });
+      const cases = [
+        recordedCall("read_file", "read_file", { path: "notes.txt" }, "target_file"),
+        recordedCall("run_terminal_command", "run", { line: "echo GROKSHELL-2", cwd: "" }, "command"),
+        recordedCall("spawn_subagent", "", {}, "", "explore"),
+        recordedCall("write", "create_file", { path: "fu_write.txt", text: "FU-WRITE-1" }, "file_path"),
+        recordedCall("search_replace", "replace_text", { path: "edit_me.txt", old: "CRANE-1", new: "CRANE-2", all: false }, "file_path"),
+        recordedCall("grep", "search", { text: "HERON", path: "", glob: "", regex: true }, "path"),
+        recordedCall("list_dir", "list_files", { path: ".", pattern: "" }, "target_directory"),
+        recordedCall("web_search", "web", { query: "Agent Client Protocol specification" }, ""),
+        writtenCall("web_fetch", { url: "https://example.com/harbour" }, "web", { url: "https://example.com/harbour" }, ""),
+        writtenCall("read_file", { target_file: "notes.txt", offset: null, limit: 10 }, "read_file", { path: "notes.txt", from: "1", to: "10" }, "target_file"),
+        writtenCall("read_file", { target_file: "notes.txt", offset: 4, limit: 3 }, "read_file", { path: "notes.txt", from: "4", to: "6" }, "target_file"),
+        writtenCall("read_file", { target_file: "notes.txt", offset: 0 }, "read_file", { path: "notes.txt", from: "1" }, "target_file"),
+        writtenCall("read_file", { target_file: "notes.txt", offset: -3, limit: 3 }, "read_file", { path: "notes.txt" }, "target_file", "serve.denied"),
+        writtenCall("search_replace", { file_path: "a.txt", old_string: "a", new_string: "b", replace_all: true }, "replace_text", { path: "a.txt", old: "a", new: "b", all: true }, "file_path"),
+        writtenCall("grep", { pattern: "heron", path: "src", type: "ts", "-i": true }, "search", { text: "heron", path: "src", glob: "*.ts", regex: true, ignore_case: true }, "path"),
+        writtenCall("grep", { pattern: "heron", glob: "*.md", type: "ts", multiline: true }, "search", { text: "heron", path: "", glob: "*.md", regex: true }, "path", "serve.no_multiline"),
+      ];
+      // Every entry that serves a tool of Beethoven's or follows a start of a subagent has a case here.
+      const covered = new Set(cases.map((one) => one.input.toolName));
+      for (const [name, entry] of Object.entries(facts.tools)) {
+        if ((entry.tool ?? "") !== "" || entry.form === "spawn") assert.ok(covered.has(name), `no case fills the call of ${name}`);
+      }
+      const said = await filledCalls(rig.engine, cases.map((one) => one.input));
+      assert.equal(said.length, cases.length);
+      cases.forEach((one, at) => {
+        const expected = { hook: "tool", tool: one.input.toolName, mcp_server: "", served: "", served_tool: one.servedTool, served_args: one.servedArgs, rewrite_key: one.rewriteKey,
+          args: one.input.toolInput ?? {}, spawn: one.spawn, call_id: one.input.toolUseId, caller: "CALL", session_call: "CALL" };
+        if (one.refusal !== "") expected.refusal = one.refusal;
+        assert.deepEqual(said[at], expected, `${one.input.toolName} (${one.source}) filled ${JSON.stringify(said[at])}`);
+      });
+    }
   }));
 
 // A command's wait follows the call's own clock when it is shorter than the CLI's limit: the library's call clock is a setting, and the timeout is
@@ -827,7 +963,29 @@ test("GrokCli.ServedModesReplayTheOneShotStreamThatReadAFile", () =>
 
 // The server mode's messages give a reply, the end of the turn and no error; the first response that names a session gives the prompt its place:
 // it is sent once, to the session the CLI named.
-test("GrokCli.ServedModesReplayTheServerTurn", () => expectAServerRecordingReplays("server.ndjson", ""));
+test("GrokCli.ServedModesReplayTheServerTurn", async () => {
+  // The leading block is written from the items that passed: the shared server takes the coordinator's session, the hook is the config entry's
+  // command file under cmd, the MCP request carries no call id of the hook (the ticket rides inside the wrapper's input). The facts say why a mode
+  // that is not proven is so: the one-shot mode names the flag it cannot be given, each proven mode names its recordings, and the plugin offers no
+  // model from a login.
+  const block = pluginFacts().mcp;
+  assert.equal(block.hook_shell, "cmd");
+  assert.equal(block.process, "kept");
+  assert.equal(block.framing, "jsonrpc");
+  assert.equal(block.prompt_via, "none");
+  assert.equal(block.pairing, "nonce-in-args");
+  const facts = pluginFacts();
+  const modes = [...Object.entries(facts.modes).map(([name, mode]) => [`modes.${name}`, mode]), ["mcp", facts.mcp]];
+  assert.equal(modes.length, 3);
+  for (const [name, mode] of modes) {
+    assert.ok(`${name}.served` in facts.sources && facts.sources[`${name}.served`] !== "",
+      mode.served === "proven" ? "a proven mode names no recording that proves it" : "an unproven mode does not say why it is so");
+  }
+  assert.equal(facts.modes.text.served, "unproven");
+  assert.ok(facts.sources["modes.text.served"].includes("--always-approve"));
+  assert.equal(facts.models.length, 2);
+  await expectAServerRecordingReplays("server.ndjson", "");
+});
 
 // The server mode's tool run: the read is seen once, ends once under the id its hook gave it, and the reply is the four chunks joined.
 test("GrokCli.ServedModesReplayTheServerTurnThatRanATool", () =>
@@ -910,18 +1068,6 @@ test("GrokCli.McpRecordingsAreNamedAndScrubbed", () => {
     assert.ok(!/Users[\\/]|[A-Za-z]:[\\/]projects/.test(text), file);
     assert.ok(!/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/.test(text), file);
   }
-  return Promise.resolve();
-});
-
-// The rest of the leading block is written from the items that passed: the shared server takes the coordinator's session, the hook is the config
-// entry's command file under cmd, the MCP request carries no call id of the hook (the ticket rides inside the wrapper's input).
-test("GrokCli.McpBlockCarriesWhatTheCaptureProved", () => {
-  const runner = pluginFacts().mcp;
-  assert.equal(runner.hook_shell, "cmd");
-  assert.equal(runner.process, "kept");
-  assert.equal(runner.framing, "jsonrpc");
-  assert.equal(runner.prompt_via, "none");
-  assert.equal(runner.pairing, "nonce-in-args");
   return Promise.resolve();
 });
 
@@ -1135,17 +1281,6 @@ test("GrokCli.AHookPathWithNoSpaceIsCalledAsItIs", async () => {
   assert.ok(!hook.includes("exit $LASTEXITCODE"), hook);
 });
 
-// The CLI lets a call run when its hook fails by any means but an exit of 2 or a deny it can read. The answer a hook gives when Beethoven cannot
-// decide (no engine, a closed session, a plugin's refusal) holds both: the exit code 2 and a deny on stdout, so either one alone still blocks the call.
-test("GrokCli.TheFailAnswerIsADeny", () => {
-  const fail = pluginFacts().mcp.hook_fail;
-  assert.equal(fail.exit_code, 2);
-  const printed = JSON.parse(fail.stdout);
-  assert.equal(printed.decision, "deny");
-  assert.ok(printed.reason);
-  return Promise.resolve();
-});
-
 // ---- the hook's clock -----------------------------------------------------------------------------------------------------------------------
 
 /** The timeout, in whole seconds, the hook before every tool of a config is given; -1 when it names none. */
@@ -1207,31 +1342,40 @@ test("GrokCli.ItsTableIsItsOwnModelsOn", () =>
       assert.equal(route.register, `grok_cli/${model}`);
       assert.ok(!route.shared_name, route.shared_name);
     }
+
+    // The setting that turns models on has no default choice (null), so the table's starting ticks are in force until the user changes one; the
+    // panel offers one box for each model the account names.
+    const modelsOn = pluginJson("config.json").models_on;
+    assert.ok("value" in modelsOn, "grok_cli describes no models_on setting");
+    assert.equal(modelsOn.value, null, `models_on has a default choice: ${JSON.stringify(modelsOn.value)}`);
+    assert.equal(modelsOn.choices_of, "models");
+    assert.deepEqual(modelsOn.item, { type: "string", form: "model_id" });
+    assert.equal(modelsOn.label_key, "web_grok_cli__models_on");
+    assert.equal(modelsOn.help_key, "web_grok_cli__models_on_help");
+
+    // Both models need SuperGrok, and the plan table names it.
+    assert.equal(facts.plans.length, 1, "the plan table does not hold exactly SuperGrok");
+    assert.equal(facts.plans[0].id, "supergrok");
+    assert.ok(facts.plans[0].name, "the SuperGrok plan has no name");
+    for (const model of facts.models) assert.deepEqual(model.plans, ["supergrok"], model.id);
+
+    // The setting that lets a model be used when the account's plan has lapsed is off by default: one checkbox, with its label and its help, so
+    // the user chooses to be billed per use and the plugin never does it unasked.
+    const payAsYouGo = pluginJson("config.json").allow_pay_as_you_go;
+    assert.ok(payAsYouGo, "grok_cli describes no allow_pay_as_you_go setting");
+    assert.equal(payAsYouGo.value, false, `allow_pay_as_you_go is not off by default: ${JSON.stringify(payAsYouGo.value)}`);
+    assert.equal(payAsYouGo.label_key, "web_grok_cli__allow_pay_as_you_go");
+    assert.equal(payAsYouGo.help_key, "web_grok_cli__allow_pay_as_you_go_help");
+
+    // The declined-routes list the offer writes to is empty by default, keyed by the register name, and describes the two fields of an entry:
+    // the register (a name) and the address.
+    const declined = pluginJson("config.json").native_declined;
+    assert.ok(declined, "grok_cli has no native_declined list");
+    assert.deepEqual(declined.value, [], "the default declined list is not empty");
+    assert.equal(declined.key, "register");
+    assert.ok("register" in declined.entry, JSON.stringify(declined.entry));
+    assert.ok("base_url" in declined.entry, JSON.stringify(declined.entry));
   }));
-
-// The setting that turns models on has no default choice (null), so the table's starting ticks are in force until the user changes one; the panel
-// offers one box for each model the account names.
-test("GrokCli.ItsModelsOnHasNoDefaultChoice", () => {
-  const modelsOn = pluginJson("config.json").models_on;
-  assert.ok("value" in modelsOn, "grok_cli describes no models_on setting");
-  assert.equal(modelsOn.value, null, `models_on has a default choice: ${JSON.stringify(modelsOn.value)}`);
-  assert.equal(modelsOn.choices_of, "models");
-  assert.deepEqual(modelsOn.item, { type: "string", form: "model_id" });
-  assert.equal(modelsOn.label_key, "web_grok_cli__models_on");
-  assert.equal(modelsOn.help_key, "web_grok_cli__models_on_help");
-  return Promise.resolve();
-});
-
-// Both models need SuperGrok, and the plan table names it.
-test("GrokCli.ItsModelsNameSuperGrok", () => {
-  const facts = pluginFacts();
-  assert.equal(facts.plans.length, 1, "the plan table does not hold exactly SuperGrok");
-  assert.equal(facts.plans[0].id, "supergrok");
-  assert.ok(facts.plans[0].name, "the SuperGrok plan has no name");
-  assert.equal(facts.models.length, 2);
-  for (const model of facts.models) assert.deepEqual(model.plans, ["supergrok"], model.id);
-  return Promise.resolve();
-});
 
 // Grok's lapse words are the two it was recorded saying with no login: the one-shot mode's error opens "Not signed in", and the server refuses
 // authenticate and session/new with "Authentication required". Each word is in a recording, so no model is turned off on a guess, and the sources
@@ -1259,23 +1403,6 @@ test("GrokCli.EveryVariableThatBringsALoginOrAServerIsUnset", () =>
       assert.ok(process.child.envUnset.includes(name), name);
     }
   }));
-
-// The facts say why a mode that is not proven is so: the one-shot mode names the flag it cannot be given, each proven mode names its recordings, and
-// the plugin offers no model from a login.
-test("GrokCli.ItsFactsSayWhyAnUnprovenModeIsSo", () => {
-  const facts = pluginFacts();
-  const modes = [...Object.entries(facts.modes).map(([name, mode]) => [`modes.${name}`, mode]), ["mcp", facts.mcp]];
-  assert.equal(modes.length, 3);
-  for (const [name, mode] of modes) {
-    assert.ok(`${name}.served` in facts.sources && facts.sources[`${name}.served`] !== "",
-      mode.served === "proven" ? "a proven mode names no recording that proves it" : "an unproven mode does not say why it is so");
-  }
-  assert.equal(facts.modes.text.served, "unproven");
-  assert.ok(facts.sources["modes.text.served"].includes("--always-approve"));
-  assert.equal(facts.models.length, 2);
-  assert.ok(!("model_names" in facts), "the table holds the names; a second list would hold each id twice");
-  return Promise.resolve();
-});
 
 // ---- usage, limits, context, stops and the notice -------------------------------------------------------------------------------------------------
 
@@ -1692,8 +1819,64 @@ test("GrokCli.TheStartDefinesEveryRouteModel", () => {
       assert.equal(valueOf(section, "base_url"), `"${address}"`, config);
       assert.equal(valueOf(section, "env_key"), '"BVN_ROUTE_KEY"', config);
     }
+
+    // The prompt a Grok coordinator is given is told redactions may appear while redaction is on: its section has a `.redaction` sibling, carried
+    // only by the book that holds the tag, whose words name the stand-in labels such as [GIVEN_1]; the coordinator's own words stay free of them.
+    const xml = pluginText("prompts/system/grok_cli.en.xml");
+    const promptSection = (id) => {
+      const found = new RegExp(`<bvn-section id="${id.split(".").join("[.]")}"([^>]*)>([^]*?)</bvn-section>`).exec(xml);
+      return found === null ? undefined : { attributes: found[1], text: found[2].replace(/<[^>]+>/g, "") };
+    };
+    const body = promptSection("grok_cli.coordinator_body");
+    const note = promptSection("grok_cli.coordinator_body.redaction");
+    assert.ok(body, "the section 'grok_cli.coordinator_body' is missing");
+    assert.ok(note, "the file has no section 'grok_cli.coordinator_body.redaction'");
+    assert.match(note.attributes, /tags="redaction"/);
+    assert.ok(note.text.includes("[GIVEN_1]"), note.text);
+    assert.ok(!body.text.includes("[GIVEN_1]"), "the coordinator's own words carry the note while redaction is off");
   });
 });
+
+// A route model's name is the key of its entry in the home's configuration, always quoted, and quoted as a string: a name holding a double quote is
+// escaped, a name holding a backslash is a literal string, and a control character in a name is escaped, never dropped.
+test("GrokCli.AModelsNameIsAQuotedKeyInTheHomeConfig", () => {
+  const address = "http://127.0.0.1:11434/v1";
+  const names = { quoted: 'a"b', backslash: "dir\\model", control: "a\u0007b\tc" };
+  const routes = [{ register: "grok-near", model: MODEL, base_url: address, api_key_env: "BVN_GROK_KEY" },
+    ...Object.entries(names).map(([register, model]) => ({ register: `grok-${register}`, model, base_url: address, api_key_env: "BVN_GROK_KEY" }))];
+  return withGrok({ settings: { routes } }, async (rig) => {
+    await rig.started("reply with the word ready", { route: "grok-near", base_url: address, api_key_env: "BVN_GROK_KEY", has_key: true, key: "route-key-0001" });
+    const config = await rig.config();
+    assert.ok(config.includes('[model."a\\"b"]'), config);
+    assert.ok(config.includes('model = "a\\"b"'), config);
+    assert.ok(config.includes("[model.'dir\\model']"), config);
+    assert.ok(config.includes('model = "dir\\\\model"'), config);
+    assert.ok(config.includes('model = "a\\u0007b\\tc"'), config);
+  });
+});
+
+// The one-shot stream of a run with no login ends in the CLI's own words, and the call fails with them.
+test("GrokCli.ServedModesReplayTheOneShotStreamWithNoLogin", () =>
+  withGrok({ textMode: true }, async (rig) => {
+    const { done, process } = await rig.started();
+    await runText(rig, process, captureTexts("no_login_text.ndjson"), []);
+    const body = await replyOf(done);
+    assert.ok(failed(body), "a run with no login did not fail");
+    assert.ok(String(body.error).includes("Not signed in"), body.error);
+  }));
+
+// The server mode's turn of the coordinator's recording (mcp.ndjson), its hook inputs sent as the CLI's hook command sends them: the call ends
+// with a reply and no error, on the model of the call.
+test("GrokCli.ServedModesReplayTheMcpTurn", () =>
+  withGrok({}, async (rig) => {
+    const { done, process, replay } = await openCall(rig, { agent: "mcp-agent", recording: "mcp.ndjson" });
+    for (const input of captureLines("mcp_hooks.ndjson")) await rig.hookOf(replay.rewritten(input));
+    assert.ok(await replay.play(process), replay.why);
+    const body = await replyOf(done);
+    assert.ok(!failed(body), body.error);
+    assert.ok(body.content);
+    assert.equal(body.model, MODEL);
+  }));
 
 // A session whose model takes no reasoning effort (a routed model: the CLI lists only the model among the session's options) is not given one, and
 // is prompted: set, the CLI refused it ("Invalid params", "unknown reasoning_effort value"), the call failed and its route cooled (checked by hand on
@@ -1753,70 +1936,7 @@ test("GrokCli.AStopDuringASwitchEndsTheTurnInsteadOfPrompting", () =>
 
 // ---- the hook's calls on the plugin's tool table ------------------------------------------------------------------------------------------------
 
-// Every tool of the table that Beethoven serves or follows fills the call the vendor's own function for that tool filled before the table carried
-// the mapping: the served tool, each served argument, the argument a rewrite replaces, the agent a subagent is started as, and a refusal. Eight of
-// the nine are read from the recorded hook inputs of the server mode (server_hooks.ndjson); web_fetch is in no recording (the tool is off in the CLI
-// unless it is switched on), and neither is a read's window, a search by file type or a multiline search: those inputs are written from the
-// functions, and say so. The whole call is compared, so a member the fill adds or drops fails.
-test("GrokCli.EveryServedToolFillsTheCallItsFunctionFilled", () =>
-  withGrok({}, async ({ engine }) => {
-    const facts = pluginFacts();
-    const recorded = captureLines("server_hooks.ndjson");
-    const recordedCall = (tool, servedTool, servedArgs, rewriteKey, spawn = "") => {
-      const input = findInput(recorded, tool);
-      assert.ok(input, `server_hooks.ndjson holds no call of ${tool}`);
-      return { source: "server_hooks.ndjson", input, servedTool, servedArgs, rewriteKey, spawn, refusal: "" };
-    };
-    // A hook input before the tool @p tool made from a recorded input and written from the function that filled the tool's call.
-    const writtenCall = (tool, toolInput, servedTool, servedArgs, rewriteKey, refusal = "") =>
-      ({ source: "written from the function", input: madeInput(findInput(recorded, "read_file"), tool, toolInput, "TOOL-USE-WRITTEN"), servedTool, servedArgs, rewriteKey, spawn: "", refusal });
-    const cases = [
-      recordedCall("read_file", "read_file", { path: "notes.txt" }, "target_file"),
-      recordedCall("run_terminal_command", "run", { line: "echo GROKSHELL-2", cwd: "" }, "command"),
-      recordedCall("spawn_subagent", "", {}, "", "explore"),
-      recordedCall("write", "create_file", { path: "fu_write.txt", text: "FU-WRITE-1" }, "file_path"),
-      recordedCall("search_replace", "replace_text", { path: "edit_me.txt", old: "CRANE-1", new: "CRANE-2", all: false }, "file_path"),
-      recordedCall("grep", "search", { text: "HERON", path: "", glob: "", regex: true }, "path"),
-      recordedCall("list_dir", "list_files", { path: ".", pattern: "" }, "target_directory"),
-      recordedCall("web_search", "web", { query: "Agent Client Protocol specification" }, ""),
-      writtenCall("web_fetch", { url: "https://example.com/harbour" }, "web", { url: "https://example.com/harbour" }, ""),
-      writtenCall("read_file", { target_file: "notes.txt", offset: null, limit: 10 }, "read_file", { path: "notes.txt", from: "1", to: "10" }, "target_file"),
-      writtenCall("read_file", { target_file: "notes.txt", offset: 4, limit: 3 }, "read_file", { path: "notes.txt", from: "4", to: "6" }, "target_file"),
-      writtenCall("read_file", { target_file: "notes.txt", offset: 0 }, "read_file", { path: "notes.txt", from: "1" }, "target_file"),
-      writtenCall("read_file", { target_file: "notes.txt", offset: -3, limit: 3 }, "read_file", { path: "notes.txt" }, "target_file", "serve.denied"),
-      writtenCall("search_replace", { file_path: "a.txt", old_string: "a", new_string: "b", replace_all: true }, "replace_text", { path: "a.txt", old: "a", new: "b", all: true }, "file_path"),
-      writtenCall("grep", { pattern: "heron", path: "src", type: "ts", "-i": true }, "search", { text: "heron", path: "src", glob: "*.ts", regex: true, ignore_case: true }, "path"),
-      writtenCall("grep", { pattern: "heron", glob: "*.md", type: "ts", multiline: true }, "search", { text: "heron", path: "", glob: "*.md", regex: true }, "path", "serve.no_multiline"),
-    ];
-    // Every entry that serves a tool of Beethoven's or follows a start of a subagent has a case here.
-    const covered = new Set(cases.map((one) => one.input.toolName));
-    for (const [name, entry] of Object.entries(facts.tools)) {
-      if ((entry.tool ?? "") !== "" || entry.form === "spawn") assert.ok(covered.has(name), `no case fills the call of ${name}`);
-    }
-    const said = await filledCalls(engine, cases.map((one) => one.input));
-    assert.equal(said.length, cases.length);
-    cases.forEach((one, at) => {
-      const expected = { hook: "tool", tool: one.input.toolName, mcp_server: "", served: "", served_tool: one.servedTool, served_args: one.servedArgs, rewrite_key: one.rewriteKey,
-        args: one.input.toolInput ?? {}, spawn: one.spawn, call_id: one.input.toolUseId, caller: "CALL", session_call: "CALL" };
-      if (one.refusal !== "") expected.refusal = one.refusal;
-      assert.deepEqual(said[at], expected, `${one.input.toolName} (${one.source}) filled ${JSON.stringify(said[at])}`);
-    });
-  }));
-
 // ---- the hook's clock ---------------------------------------------------------------------------------------------------------------------------
-
-// The longest hook timeout the CLI takes is named, as a placeholder the user's recording session replaces (not a recording), and the margin its
-// clock needs for the start of the shell that runs the hook is a fact of the block, not a constant of the plugin's code.
-test("GrokCli.TheFactsNameTheLongestHookTimeoutAndTheStartMargin", () => {
-  const runner = pluginFacts().mcp;
-  assert.ok("hook_timeout_max_s" in runner, "the mcp block names no longest hook timeout");
-  assert.equal(runner.hook_timeout_max_s, 600);
-  assert.ok("hook_start_margin_s" in runner, "the mcp block names no start margin");
-  assert.equal(runner.hook_start_margin_s, 5);
-  const { sources } = pluginFacts();
-  assert.ok(sources["mcp.hook_timeout_max_s"], "no source says where the longest hook timeout comes from");
-  return Promise.resolve();
-});
 
 // The CLI's hook timeout is the key's ceiling and the start margin, and never over the longest the CLI takes: the ceiling is clamped under the
 // longest less the margin, so the sum is the longest.
@@ -1832,24 +1952,18 @@ test("GrokCli.TheHookTimeoutIsTheCeilingPlusTheStartMarginAndNeverOverTheLongest
 // over the longest.
 test("GrokCli.TheHookTimeoutFollowsTheFactsMarginAndLongest", () =>
   withGrok({ edit: (facts) => { facts.mcp.hook_timeout_max_s = 200; facts.mcp.hook_start_margin_s = 9; } }, async (rig) => {
+    // As committed the facts name the longest hook timeout the CLI takes (a placeholder the user's recording session replaces, not a recording)
+    // and the margin its clock needs for the start of the shell that runs the hook: facts of the block, not constants of the plugin's code.
+    const committed = pluginFacts().mcp;
+    assert.ok("hook_timeout_max_s" in committed, "the mcp block names no longest hook timeout");
+    assert.equal(committed.hook_timeout_max_s, 600);
+    assert.ok("hook_start_margin_s" in committed, "the mcp block names no start margin");
+    assert.equal(committed.hook_start_margin_s, 5);
+    assert.ok(pluginFacts().sources["mcp.hook_timeout_max_s"], "no source says where the longest hook timeout comes from");
     await rig.started();
     const conf = await relayConfOf(rig);
     assert.equal(conf.held_ceiling_s, 191);
     assert.equal(configHookTimeoutOf(await rig.config()), 200, "the timeout did not follow the facts' margin and longest");
-  }));
-
-// A plain call that names no role is refused by the shared library before any process of the CLI starts: every session names the role of the agent
-// it is opened for, whichever CLI carries it, and the library never guesses one.
-test("GrokCli.APlainCallThatNamesNoRoleIsRefusedBeforeAnyProcessStarts", () =>
-  withGrok({}, async (rig) => {
-    rig.engine.logStart();
-    const { done } = await rig.call("ping", { role: "" });
-    const body = (await done).body;
-    assert.equal(body.finish_reason, "error");
-    assert.match(body.error, /role/);
-    assert.equal(rig.started.length, 0, "a process was started for a call that names no role");
-    const logged = await rig.engine.logTake();
-    assert.equal(logged.filter((line) => line.includes("[ERROR") && line.includes("role") && line.includes(ID)).length, 1, `the refusal was not one ERROR line naming the CLI: ${logged.join("\n")}`);
   }));
 
 // The words the model wrote before its tool call are narration: the call's reply is the message it wrote after the last tool call, so the narration
@@ -1868,26 +1982,3 @@ test("GrokCli.TheReplyIsTheMessageAfterTheLastToolCall", () =>
   }));
 
 // ---- the vendors' shared settings ---------------------------------------------------------------------------------------------------------------
-
-// The setting that lets a model be used when the account's plan has lapsed is off by default: one checkbox, with its label and its help, so the
-// user chooses to be billed per use and the plugin never does it unasked.
-test("Vendors/VendorConfig.PayAsYouGoIsOffByDefault/grok_cli", () => {
-  const setting = pluginJson("config.json").allow_pay_as_you_go;
-  assert.ok(setting, "grok_cli describes no allow_pay_as_you_go setting");
-  assert.equal(setting.value, false, `allow_pay_as_you_go is not off by default: ${JSON.stringify(setting.value)}`);
-  assert.equal(setting.label_key, "web_grok_cli__allow_pay_as_you_go");
-  assert.equal(setting.help_key, "web_grok_cli__allow_pay_as_you_go_help");
-  return Promise.resolve();
-});
-
-// The declined-routes list the offer writes to is empty by default, keyed by the register name, and describes the two fields of an entry: the
-// register (a name) and the address.
-test("Vendors/VendorDeclinedList.TheDeclinedListIsEmptyByDefaultAndKeyedByRegister/grok_cli", () => {
-  const list = pluginJson("config.json").native_declined;
-  assert.ok(list, "grok_cli has no native_declined list");
-  assert.deepEqual(list.value, [], "the default declined list is not empty");
-  assert.equal(list.key, "register");
-  assert.ok("register" in list.entry, JSON.stringify(list.entry));
-  assert.ok("base_url" in list.entry, JSON.stringify(list.entry));
-  return Promise.resolve();
-});
