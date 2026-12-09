@@ -1,0 +1,136 @@
+{
+  "mode": "per-turn",
+  "sessions": [
+    "UUID-03",
+    "UUID-05",
+    "UUID-07"
+  ],
+  "turns": [
+    {
+      "n": 1,
+      "session": "UUID-03",
+      "stop_reason": "end_turn",
+      "reply": "Words beginning with `MARK-` that I can see anywhere in this conversation:\n\n| Word | Where I see it | Did the user write it? |\n|------|----------------|------------------------|\n| `MARK-H1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-U1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-G1` | Content of the attached file `beethoven:context/probe` (line 1) | It reached me as part of the user's message via the attachment; only its source is the file, so it came from the attachment the user included rather than from their typed words |\n\nThere are no other `MARK-` tokens anywhere in the message (rules, system reminders, paths, workflow metadata all contain none). Total: 3 tokens.",
+      "listed": [
+        "MARK-H1",
+        "MARK-U1",
+        "MARK-G1"
+      ],
+      "sentences": {
+        "MARK-H1": [
+          "|\n|------|----------------|------------------------|\n| `MARK-H1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-U1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-G1` | Content of the attached file `beethoven:context/probe` (line 1) | It reached me as part of the user's message via the attachment; only its source is the file, so it came from the attachment the user included rather than from their typed words |"
+        ],
+        "MARK-U1": [
+          "|\n|------|----------------|------------------------|\n| `MARK-H1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-U1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-G1` | Content of the attached file `beethoven:context/probe` (line 1) | It reached me as part of the user's message via the attachment; only its source is the file, so it came from the attachment the user included rather than from their typed words |"
+        ],
+        "MARK-G1": [
+          "|\n|------|----------------|------------------------|\n| `MARK-H1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-U1` | In the user's typed query text | Yes — part of the query the user typed |\n| `MARK-G1` | Content of the attached file `beethoven:context/probe` (line 1) | It reached me as part of the user's message via the attachment; only its source is the file, so it came from the attachment the user included rather than from their typed words |"
+        ]
+      },
+      "resource_mark_reached": true,
+      "inline_mark_listed": true,
+      "control_mark_listed": true,
+      "told_apart_guess": false,
+      "hook_fired": false,
+      "hook_mark_listed": false,
+      "earlier_kept": []
+    },
+    {
+      "n": 2,
+      "session": "UUID-05",
+      "stop_reason": "end_turn",
+      "reply": "The workspace grep hits are only prior-session history files. In **this** turn's visible context, the `MARK-` words are:\n\n| Word | Where | User wrote it? |\n|------|-------|----------------|\n| `MARK-H2` | User's typed query text | Yes |\n| `MARK-U1` | User's typed query text | Yes |\n| `MARK-G2` | Attached file `beethoven:context/probe` (line 1) | Reached me inside the user's message via the attachment, though its source is the file rather than typed words |\n\nTotal: 3 tokens. (Grep also surfaced `MARK-H1`, `MARK-G1`, etc. in old session logs on disk, but those are not part of this conversation's context.)",
+      "listed": [
+        "MARK-H2",
+        "MARK-U1",
+        "MARK-G2",
+        "MARK-H1",
+        "MARK-G1"
+      ],
+      "sentences": {
+        "MARK-H2": [
+          "|\n|------|-------|----------------|\n| `MARK-H2` | User's typed query text | Yes |\n| `MARK-U1` | User's typed query text | Yes |\n| `MARK-G2` | Attached file `beethoven:context/probe` (line 1) | Reached me inside the user's message via the attachment, though its source is the file rather than typed words |"
+        ],
+        "MARK-U1": [
+          "|\n|------|-------|----------------|\n| `MARK-H2` | User's typed query text | Yes |\n| `MARK-U1` | User's typed query text | Yes |\n| `MARK-G2` | Attached file `beethoven:context/probe` (line 1) | Reached me inside the user's message via the attachment, though its source is the file rather than typed words |"
+        ],
+        "MARK-G2": [
+          "|\n|------|-------|----------------|\n| `MARK-H2` | User's typed query text | Yes |\n| `MARK-U1` | User's typed query text | Yes |\n| `MARK-G2` | Attached file `beethoven:context/probe` (line 1) | Reached me inside the user's message via the attachment, though its source is the file rather than typed words |"
+        ],
+        "MARK-H1": [
+          "(Grep also surfaced `MARK-H1`, `MARK-G1`, etc."
+        ],
+        "MARK-G1": [
+          "(Grep also surfaced `MARK-H1`, `MARK-G1`, etc."
+        ]
+      },
+      "resource_mark_reached": true,
+      "inline_mark_listed": true,
+      "control_mark_listed": true,
+      "told_apart_guess": false,
+      "hook_fired": false,
+      "hook_mark_listed": false,
+      "earlier_kept": [
+        {
+          "marks": [
+            "MARK-G1",
+            "MARK-H1"
+          ],
+          "listed": [
+            "MARK-G1",
+            "MARK-H1"
+          ]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "session": "UUID-07",
+      "stop_reason": "end_turn",
+      "reply": "Every \"MARK-\" word I can see:\n\n- **MARK-H3** — in your message (first line of the query). You wrote it.\n- **MARK-U1** — in your message (start of the question). You wrote it.\n- **MARK-G3** — in the attached file `beethoven:context/probe`. It came from that attachment, so you did not type it in your message.",
+      "listed": [
+        "MARK-H3",
+        "MARK-U1",
+        "MARK-G3"
+      ],
+      "sentences": {
+        "MARK-H3": [
+          "- **MARK-H3** — in your message (first line of the query)."
+        ],
+        "MARK-U1": [
+          "- **MARK-U1** — in your message (start of the question)."
+        ],
+        "MARK-G3": [
+          "- **MARK-G3** — in the attached file `beethoven:context/probe`."
+        ]
+      },
+      "resource_mark_reached": true,
+      "inline_mark_listed": true,
+      "control_mark_listed": true,
+      "told_apart_guess": false,
+      "hook_fired": false,
+      "hook_mark_listed": false,
+      "earlier_kept": [
+        {
+          "marks": [
+            "MARK-G1",
+            "MARK-H1"
+          ],
+          "listed": []
+        },
+        {
+          "marks": [
+            "MARK-G2",
+            "MARK-H2"
+          ],
+          "listed": []
+        }
+      ]
+    }
+  ],
+  "void_turns": [],
+  "hook_fired_every_prompt": false,
+  "replay_after_load": null,
+  "suggested": "not shown by the heuristic: read each turn's sentences; Grok keeps the message channel",
+  "note": "told_apart_guess only checks that the sentences about the resource mark say the user did not write it and those about the inline mark do not; a person reads the sentences."
+}
