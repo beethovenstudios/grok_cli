@@ -158,7 +158,8 @@ test("GrokCli.TheTurnsContextRidesTheMessage", () => expectTheContextRidesTheMes
 // The same holds on the text mode.
 test("GrokCli.TheTurnsContextRidesTheMessageOnTheTextMode", () => expectTheContextRidesTheMessage(true));
 
-// A turn that carries a context segment leads its message with it, in the prompt sent to the session, and the message follows whole.
+// A turn that carries a context segment sends it ahead of the message in the prompt sent to the session, as a resource block apart from the
+// words (this recording's agent takes embedded context), and the message follows whole as the text block.
 test("GrokCli.TheTurnsContextLeadsTheMessageInThePromptOfItsSession", () =>
   withGrok({}, async (rig) => {
     const note = "Context note from Beethoven: the courier's name is Marisol Quent.";
@@ -168,13 +169,12 @@ test("GrokCli.TheTurnsContextLeadsTheMessageInThePromptOfItsSession", () =>
     const prompts = withMethod(process.lines(), "session/prompt");
     assert.equal(prompts.length, 1);
     assert.equal(paramOf(prompts[0], "sessionId"), "SESSION-1");
-    const sent = promptTextOf(prompts[0]);
-    const noteAt = sent.indexOf(note);
-    const messageAt = sent.indexOf(text);
-    assert.notEqual(noteAt, -1, sent);
-    assert.notEqual(messageAt, -1, sent);
-    assert.ok(noteAt < messageAt, "the context does not lead the message");
-    assert.ok(sent.endsWith(text));
+    const blocks = prompts[0].params.prompt;
+    assert.equal(blocks.length, 2, JSON.stringify(blocks));
+    assert.equal(blocks[0].type, "resource");
+    assert.ok(blocks[0].resource.text.includes(note), blocks[0].resource.text);
+    assert.equal(blocks[1].type, "text");
+    assert.ok(blocks[1].text.endsWith(text), blocks[1].text);
   }));
 
 // A plain call whose ask holds three messages (a question, its answer and the next question) reaches the CLI with all three, in the order of the
