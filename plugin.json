@@ -32,5 +32,9 @@
     "dialog": {},
     "installer": {},
     "locale": { "prefix": "web_grok_cli__" }
+  },
+  "targets": {
+    "login": { "act": "console", "program": "grok", "args": ["login"] },
+    "update": { "act": "update", "program": "grok", "args": ["update"] }
   }
 }

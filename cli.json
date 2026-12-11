@@ -6,7 +6,6 @@
   "binary": "grok",
   "version_args": ["--version"],
   "recorded_version": "1.0.89",
-  "update_args": ["update"],
   "update_check_args": ["update", "--check", "--json"],
   "update_auto": true,
   "search_dirs": {
@@ -17,9 +16,6 @@
       "~/.grok/bin"
     ]
   },
-  "login_args": [
-    "login"
-  ],
   "status_args": [],
   "list_models_args": [],
   "usage_args": [],
