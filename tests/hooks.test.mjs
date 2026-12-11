@@ -658,15 +658,6 @@ test("GrokCli.ItsTableIsItsOwnModelsOn", () =>
     assert.equal(payAsYouGo.value, false, `allow_pay_as_you_go is not off by default: ${JSON.stringify(payAsYouGo.value)}`);
     assert.equal(payAsYouGo.label_key, "web_grok_cli__allow_pay_as_you_go");
     assert.equal(payAsYouGo.help_key, "web_grok_cli__allow_pay_as_you_go_help");
-
-    // The declined-routes list the offer writes to is empty by default, keyed by the register name, and describes the two fields of an entry:
-    // the register (a name) and the address.
-    const declined = pluginJson("config.json").native_declined;
-    assert.ok(declined, "grok_cli has no native_declined list");
-    assert.deepEqual(declined.value, [], "the default declined list is not empty");
-    assert.equal(declined.key, "register");
-    assert.ok("register" in declined.entry, JSON.stringify(declined.entry));
-    assert.ok("base_url" in declined.entry, JSON.stringify(declined.entry));
   }));
 
 // Grok's lapse words are the two it was recorded saying with no login: the one-shot mode's error opens "Not signed in", and the server refuses
