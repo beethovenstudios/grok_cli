@@ -4,6 +4,8 @@
   "mcp_server": "bvn",
   "served_tool": { "wrapper": { "tool": "use_tool", "name": "{server}__{tool}", "name_arg": "tool_name", "input_arg": "tool_input" } },
   "binary": "grok",
+  "attachments": ["image"],
+  "attachment_max_mb": 10,
   "version_args": ["--version"],
   "recorded_version": "1.0.89",
   "update_check_args": ["update", "--check", "--json"],
@@ -336,6 +338,8 @@
   },
   "note": "Beethoven runs one copy of this CLI with a home folder of its own, so your own Grok configuration, hooks and sessions are not used. Your login is: the run's auth.json is a hard link to the one in your Grok home, so a run signs in as you, and a refresh of the login reaches your own file. Log in with Login (grok login) if you have not. A run whose session folder is on another drive than your home gets no link and asks for its own login; a model that carries its own endpoint and key needs none.",
   "sources": {
+    "attachments": "recorded 2026-12-16 on grok-4.5: the agent's initialize answer says promptCapabilities image true, audio false, embeddedContext true, and one session/prompt carrying a 64x64 PNG as an image block (type image, data, mimeType) ended end_turn with the agent describing the picture (tests/fixtures/attachments_image.json). Only images are declared: no prompt carrying an embedded document was recorded, and the agent takes no audio",
+    "attachment_max_mb": "a declaration, not a recording: no limit of the agent's own was found; 10 keeps one image well inside a prompt the agent will carry",
     "version_args": "the version command prints the version on its own line: the recorded line is tests/fixtures/cli_plugins/grok_cli/version.txt",
     "recorded_version": "the version of the program after the update recorded on 2026-11-19 (it was 1.0.25 before): the protocol facts below were recorded on older versions, so a live run on each route is the check that they still hold",
     "update_args": "`grok update` run by hand on 2026-11-19: it took the program from 1.0.25 to 1.0.89. Recorded by hand on 2026-11-19 from PowerShell on the Windows PATH, stdin closed: the command was run once on a program that was already current and ended with code 0, asked nothing, asked for no raised rights and left the program unchanged (tests/fixtures/cli_plugins/grok_cli/update_current.txt). Its check is `grok update --check --json`, recorded behind (1.0.25) and current (1.0.89).",

@@ -1,0 +1,159 @@
+{
+ "capture": "AT10",
+ "cli": "grok (grok agent --no-leader stdio)",
+ "date": "2026-12-16",
+ "model": "grok-4.5",
+ "note": "one 64x64 PNG image block (a yellow disc on a blue field), data cut to its first 40 characters; the session id and folder are replaced by fixed tokens; the agent's capability answer is cut to promptCapabilities",
+ "acp": [
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": 1,
+     "clientCapabilities": {
+      "fs": {
+       "readTextFile": false,
+       "writeTextFile": false
+      },
+      "terminal": false
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": 1,
+     "agentCapabilities": {
+      "promptCapabilities": {
+       "image": true,
+       "audio": false,
+       "embeddedContext": true
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "session/new",
+    "params": {
+     "cwd": "<session>",
+     "mcpServers": []
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+     "sessionId": "SESSION-A",
+     "configOptions": [
+      {
+       "id": "model",
+       "name": "Model",
+       "category": "model",
+       "type": "select",
+       "currentValue": "grok-4.7",
+       "options": [
+        {
+         "value": "grok-4.7",
+         "name": "Grok 4.7"
+        }
+       ]
+      },
+      {
+       "id": "reasoning_effort",
+       "name": "Reasoning Effort",
+       "category": "thought_level",
+       "type": "select",
+       "currentValue": "high",
+       "options": [
+        {
+         "value": "xhigh",
+         "name": "Extra High",
+         "description": "Maximum reasoning for the hardest tasks."
+        },
+        {
+         "value": "high",
+         "name": "High",
+         "description": "Thorough reasoning and quality. Recommended."
+        },
+        {
+         "value": "medium",
+         "name": "Medium",
+         "description": "Strong quality with a faster turnaround."
+        },
+        {
+         "value": "low",
+         "name": "Low",
+         "description": "Fastest responses. Best for simple tasks."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "out",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "method": "session/prompt",
+    "params": {
+     "sessionId": "SESSION-A",
+     "prompt": [
+      {
+       "type": "text",
+       "text": "Describe the attached picture in one sentence: which figure does it show, and in which colours?"
+      },
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAl",
+       "mimeType": "image/png"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "method": "session/update",
+    "params": {
+     "sessionId": "SESSION-A",
+     "update": {
+      "sessionUpdate": "agent_message_chunk",
+      "content": {
+       "type": "text",
+       "text": "The picture shows a yellow circle centered on a blue square background."
+      }
+     }
+    }
+   }
+  },
+  {
+   "dir": "in",
+   "line": {
+    "jsonrpc": "2.0",
+    "id": 3,
+    "result": {
+     "stopReason": "end_turn"
+    }
+   }
+  }
+ ]
+}
