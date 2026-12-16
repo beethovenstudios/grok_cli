@@ -25,6 +25,21 @@ import {
 import { NOTICE_KEY, packWords, backslashed } from "./cli_support.mjs";
 
 const NAME_KEY = `web_${ID}__display_name`;
+
+/** The key of the notice the plugin's section shows: the section is pushed with the first status answer, and the notice is its Note `notice`. */
+async function sectionNoticeKey(engine) {
+  const frame = await engine.section();
+  const found = [];
+  const walk = (node) => {
+    if (node && typeof node === "object") {
+      if (node.id === "notice") found.push(node.words?.key);
+      for (const child of node.children ?? []) walk(child);
+    }
+  };
+  walk(frame?.tree ?? frame);
+  return found[0];
+}
+
 // ---- the plugin on the library ----------------------------------------------------------------------------------------------------------
 
 // The product plugin's folder loads on the library: it requires cli_host, its manifest grants what the library calls (the installer, since the
@@ -56,7 +71,7 @@ test("GrokCli.TheProductPluginStartsOnTheLibraryAndProvidesEverySlot", () =>
     assert.equal(vendor.started.id, ID, "the library or grok_cli did not load");
     assert.deepEqual(vendor.started.libraries, ["cli_host"]);
     assert.ok(Array.isArray((await engine.routes(5000)).body.routes), "grok_cli provides no route source");
-    assert.equal(typeof (await engine.ask("account", "status", {})).body.login, "boolean", "grok_cli provides no account");
+    assert.equal((await engine.ask("account", "status", {})).body.display_name, NAME_KEY, "grok_cli provides no account");
     assert.ok((await engine.routes(5000)).body.routes.every((route) => route.api_style === "cli"), "grok_cli provides no llm_style cli");
   }));
 
@@ -114,16 +129,14 @@ function recordedFields(text) {
 test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
   withGrok({}, async ({ engine }) => {
     const status = (await engine.ask("account", "status", {})).body;
-    assert.equal(status.login, true, "the account offers no login");
-    assert.equal(status.install, false, "the account offers an install, which Grok has no command for");
+    // The login and the update are the targets the manifest registers, and the section draws a button for each; Grok registers no install.
+    assert.ok(manifest().targets.login, "the account offers no login");
+    assert.ok(!manifest().targets.install, "the account offers an install, which Grok has no command for");
     assert.equal(status.refresh, false, "the account offers a refresh, which Grok has no model-list command for");
     assert.equal(status.display_name, NAME_KEY);
-    assert.equal(status.notice[0].key, NOTICE_KEY);
+    assert.equal(await sectionNoticeKey(engine), NOTICE_KEY, "the section shows no notice of the plugin's");
     assert.equal(packWords(NAME_KEY).find(([lang]) => lang === "en")[1], "Grok");
     for (const [lang, text] of packWords(NAME_KEY)) assert.ok(typeof text === "string" && text.length > 0, `${lang} pack holds no display name`);
-    const question = (await engine.ask("account", "install_argv", {})).body;
-    assert.ok(!(question.argv?.length > 0), "the plugin gave an install command");
-    assert.ok(!question.install_id, "the plugin gave an install id");
 
     const ini = pluginText("config/config.ini");
     assert.match(ini, /^\[provider_at_once\]/m);
@@ -143,9 +156,11 @@ test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
     assert.ok(sentence("version_args") !== "", "grok_cli gives no source for version_args");
     assert.ok(sentence("recorded_version") !== "", "grok_cli gives no source for recorded_version");
 
-    // The update command is exactly the vendor's entry, carries no major-version switch, channel or version, and has its source sentence.
-    assert.deepEqual(facts.update_args, ["update"]);
-    for (const argument of facts.update_args) {
+    // The update command is exactly the vendor's entry (the manifest's registered update target, which the facts no longer repeat), carries no
+    // major-version switch, channel or version, and has its source sentence.
+    const update = manifest().targets.update;
+    assert.deepEqual(update.args, ["update"]);
+    for (const argument of update.args) {
       assert.notEqual(argument, "--major");
       assert.notEqual(argument, "--version");
       assert.ok(!argument.includes("channel"), argument);
@@ -187,14 +202,15 @@ test("GrokCli.ItsAccountOffersLoginAndNeitherInstallNorRefresh", () =>
 // A login opens a console on the CLI's own program with the facts' login arguments, and ends when its window closes.
 test("GrokCli.LoginOpensTheCliOwnConsoleWithItsArgs", () =>
   withGrok({}, async (rig) => {
-    const login = rig.engine.ask("account", "login", { login_id: await rig.engine.mintLogin(), program: "" });
+    // The Login button is a press on the target the manifest registered; the section is pushed with the first status answer.
+    await rig.engine.ask("account", "status", {});
+    await rig.engine.press("login", "login");
     await rig.awaitOpened(1);
     assert.equal(rig.consoles.opened.length, 1);
     assert.equal(rig.consoles.opened[0].program, "/ram/bin/grok", "the login did not open the CLI's own program");
     assert.deepEqual(rig.consoles.opened[0].args, ["login"]);
     rig.closeWindow();
-    const outcome = (await login).body;
-    assert.equal(outcome.code, "login_opened", outcome.detail);
+    await rig.engine.awaitRoutesChanged(1);
   }));
 
 // The CLI runs on a home folder of the session's own, and that home carries the user's own login: its auth file is a link to the one in the
@@ -230,8 +246,7 @@ test("GrokCli.WithNoLoginOfTheUsersTheRunStartsAndLoginIsOffered", () =>
     await rig.started();
     assert.deepEqual((await rig.engine.folderLinks()).links, {});
     assert.equal(await rig.written("/grok_home/auth.json"), undefined, "an auth file was made up for the run's home");
-    const status = (await rig.engine.ask("account", "status", {})).body;
-    assert.equal(status.login, true, "the account offers no login to a user who has none");
+    assert.ok(manifest().targets.login, "the account offers no login to a user who has none");
   }));
 
 // A program installed off the PATH (the installer's folder under the user's profile) is found in the search folders the manifest's process grant

@@ -337,6 +337,7 @@
     }
   },
   "note": "Beethoven runs one copy of this CLI with a home folder of its own, so your own Grok configuration, hooks and sessions are not used. Your login is: the run's auth.json is a hard link to the one in your Grok home, so a run signs in as you, and a refresh of the login reaches your own file. Log in with Login (grok login) if you have not. A run whose session folder is on another drive than your home gets no link and asks for its own login; a model that carries its own endpoint and key needs none.",
+  "login_file": "login",
   "sources": {
     "attachments": "recorded 2026-12-16 on grok-4.5: the agent's initialize answer says promptCapabilities image true, audio false, embeddedContext true, and one session/prompt carrying a 64x64 PNG as an image block (type image, data, mimeType) ended end_turn with the agent describing the picture (tests/fixtures/attachments_image.json). Only images are declared: no prompt carrying an embedded document was recorded, and the agent takes no audio",
     "attachment_max_mb": "a declaration, not a recording: no limit of the agent's own was found; 10 keeps one image well inside a prompt the agent will carry",
@@ -349,6 +350,7 @@
     "plans": "Grok models are covered by a SuperGrok subscription; the run's home links the user's own login (~/.grok/auth.json, from the README in the CLI's home), and no answer of a logged-in run is recorded, so no plan is seen held yet",
     "binary": "grok --version -> grok 1.0.25 (f7e67d6988e2) [stable]",
     "search_dirs": "where the installer put the binary on the recording machine",
+    "login_file": "the link of plugin.json's folder grant that names the CLI's login file (~/.grok/auth.json, moved by GROK_HOME): the file `grok login` writes, from the same README line as login_args and not yet recorded; Grok has no status command, so while the file is absent the account reads logged out (routes still brought unchecked, a route with its own endpoint and key needs no sign-in) and a present file proves nothing",
     "login_args": "grok login, from the CLI's help; not run in a recording. It runs in a console in the user's own environment, so the login lands in ~/.grok/auth.json (in the folder GROK_HOME names, when the user set it, as the README says), which a run's home links (plugin.json's folder grant names it)",
     "models": "grok models lists grok-4.6 and grok-4.5 with no login; both start on, so each brings a route from the CLI's login. Neither can answer in a recorded run (every run has a home of its own and XAI_API_KEY is unset), so each call fails until a login or an endpoint file of the user's gives it a key. models.ini holds no Grok shared name, so each route is registered as grok_cli/<id>",
     "route_address": "chat_completions with an empty path: the home's [model.<id>] section writes api_backend chat_completions and the route's own base_url; the CLI's own path for a chat completions request was not recorded",

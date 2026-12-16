@@ -24,6 +24,21 @@ import {
 } from "./rig.mjs";
 import { NOTICE_KEY, packWords, failed, onlyUsage } from "./cli_support.mjs";
 
+/** The key of the notice the plugin's section shows: the section is pushed with the first status answer, and the notice is its Note `notice`. */
+async function sectionNoticeKey(engine) {
+  const frame = await engine.section();
+  const found = [];
+  const walk = (node) => {
+    if (node && typeof node === "object") {
+      if (node.id === "notice") found.push(node.words?.key);
+      for (const child of node.children ?? []) walk(child);
+    }
+  };
+  walk(frame?.tree ?? frame);
+  return found[0];
+}
+
+
 // ---- usage, limits, context, stops and the notice -------------------------------------------------------------------------------------------------
 
 /** Plays the lines @p lines of the one-shot mode to a plain call and answers its usage record. */
@@ -253,7 +268,8 @@ test("GrokCli.ItsFactsDeclareTheirNotice", () =>
     assert.ok(notice.includes("~/.claude/plugins/"), notice);
     assert.ok(notice.includes("x.ai"), notice);
     assert.ok(notice.includes("start"), notice);
-    assert.equal((await rig.engine.ask("account", "status", {})).body.notice[0].key, NOTICE_KEY, "the panel is not given the plugin's notice key");
+    await rig.engine.ask("account", "status", {});
+    assert.equal(await sectionNoticeKey(rig.engine), NOTICE_KEY, "the section is not given the plugin's notice key");
     const routes = await rig.routes();
     assert.equal(routes.length, 1);
     assert.ok(!("notice" in routes[0]), "a route carries no notice; the account holds it");
