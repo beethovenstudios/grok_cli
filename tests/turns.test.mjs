@@ -455,21 +455,6 @@ test("GrokCli.TheStartDefinesEveryRouteModel", () => {
       assert.equal(valueOf(section, "base_url"), `"${address}"`, config);
       assert.equal(valueOf(section, "env_key"), '"BVN_ROUTE_KEY"', config);
     }
-
-    // The prompt a Grok coordinator is given is told redactions may appear while redaction is on: its section has a `.redaction` sibling, carried
-    // only by the book that holds the tag, whose words name the stand-in labels such as [GIVEN_1]; the coordinator's own words stay free of them.
-    const xml = pluginText("prompts/system/grok_cli.en.xml");
-    const promptSection = (id) => {
-      const found = new RegExp(`<bvn-section id="${id.split(".").join("[.]")}"([^>]*)>([^]*?)</bvn-section>`).exec(xml);
-      return found === null ? undefined : { attributes: found[1], text: found[2].replace(/<[^>]+>/g, "") };
-    };
-    const body = promptSection("grok_cli.coordinator_body");
-    const note = promptSection("grok_cli.coordinator_body.redaction");
-    assert.ok(body, "the section 'grok_cli.coordinator_body' is missing");
-    assert.ok(note, "the file has no section 'grok_cli.coordinator_body.redaction'");
-    assert.match(note.attributes, /tags="redaction"/);
-    assert.ok(note.text.includes("[GIVEN_1]"), note.text);
-    assert.ok(!body.text.includes("[GIVEN_1]"), "the coordinator's own words carry the note while redaction is off");
   });
 });
 

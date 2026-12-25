@@ -24,6 +24,9 @@ import {
 } from "./rig.mjs";
 import { NOTICE_KEY, packWords, backslashed } from "./cli_support.mjs";
 
+/** A session's instructions for the system prompt "be brief": the caller's words, then the library's rule in one line. */
+const TOLD = /^be brief\n\nBeethoven, the program that runs you, [^\n]*$/;
+
 const NAME_KEY = `web_${ID}__display_name`;
 
 /** The key of the notice the plugin's section shows: the section is pushed with the first status answer, and the notice is its Note `notice`. */
@@ -358,7 +361,7 @@ test("GrokCli.AcpNoFileSystemNoTerminal", () =>
     const made = (await rig.engine.folderLog()).made;
     assert.ok(made.includes(opens[0].params.cwd), "the working folder was not made before the CLI was told to work in it");
     assert.deepEqual(opens[0].params.mcpServers, []);
-    assert.equal(opens[0].params._meta.systemPromptOverride, "be brief");
+    assert.match(opens[0].params._meta.systemPromptOverride, TOLD);
     assert.ok(!JSON.stringify(opens[0]).includes("count to ten"));
     assert.ok(!("tag" in opens[0]), "the plugin's tag reached the wire");
   }));
@@ -452,7 +455,7 @@ test("GrokCli.TheTextModesHeadingsReachTheCliUnchanged", () =>
     await rig.started("reply with the word ready", { system: "be brief" });
     // The mode is proven here (re-edited), and a proven mode starts in the stage root and tells the model so, between the instructions and the task,
     // as the old engine told every served mode; the two headings and the words are the vendor's.
-    assert.equal(await rig.written("/prompt.md"), "# Instructions\n\nbe brief\n\nYour project is your working directory.\n\n# Task\n\nuser:\nreply with the word ready");
+    assert.match(await rig.written("/prompt.md"), /^# Instructions\n\nbe brief\n\nBeethoven, the program that runs you, [^\n]*\n\nYour project is your working directory\.\n\n# Task\n\nreply with the word ready$/);
   }));
 
 // ---- the CLI that leads -------------------------------------------------------------------------------------------------------------------
@@ -482,7 +485,8 @@ test("GrokCli.APlainCallThatServesToolsIsOpenedWithBeethovensServer", () =>
     assert.deepEqual(profile.tools, ["search_tool", "use_tool"]);
     assert.ok(profile.promptBody.includes("search_tool"), profile.promptBody);
     assert.ok(profile.promptBody.includes("use_tool"), profile.promptBody);
-    assert.equal(meta.systemPromptOverride, "be brief");
+    // The caller's words, then the library's rule about who wrote each message.
+    assert.match(meta.systemPromptOverride, TOLD);
   }));
 
 // A plain call whose caller serves no tools keeps the CLI's own tools: it is given no profile and no server.
