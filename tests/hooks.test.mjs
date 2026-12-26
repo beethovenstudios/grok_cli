@@ -528,7 +528,7 @@ test("GrokCli.ServedModesReplayTheServerTurn", async () => {
   // that is not proven is so: the one-shot mode names the flag it cannot be given, each proven mode names its recordings, and the plugin offers no
   // model from a login.
   const block = pluginFacts().mcp;
-  assert.equal(block.hook_shell, "cmd");
+  assert.deepEqual(block.hook_shell, { windows: "cmd", posix: "posix_sh" });
   assert.equal(block.process, "kept");
   assert.equal(block.framing, "jsonrpc");
   assert.equal(block.prompt_via, "none");

@@ -120,7 +120,7 @@
       "served": "unproven",
       "after_tool": false,
       "context": "message",
-      "hook_shell": "cmd"
+      "hook_shell": { "windows": "cmd", "posix": "posix_sh" }
     },
     "server": {
       "process": "kept",
@@ -133,7 +133,7 @@
       "after_tool": false,
       "context": "message",
       "head_block": "resource",
-      "hook_shell": "cmd"
+      "hook_shell": { "windows": "cmd", "posix": "posix_sh" }
     }
   },
   "prompt_chars": 12000,
@@ -299,7 +299,7 @@
     "served": "proven",
     "jsonrpc_version": true,
     "concurrent": true,
-    "hook_shell": "cmd",
+    "hook_shell": { "windows": "cmd", "posix": "posix_sh" },
     "head_block": "resource",
     "pairing": "nonce-in-args",
     "mid_turn_messages": false,

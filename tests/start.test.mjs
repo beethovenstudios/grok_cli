@@ -317,9 +317,22 @@ test("GrokCli.ModelBeforeStdio", () =>
     for (const gone of ["--always-approve", "--trust", "--plugin-dir", "--tools", "--disallowed-tools", "--reasoning-effort"]) assert.ok(!args.includes(gone), gone);
     assert.ok((await rig.written("/grok_home/config.toml")) !== undefined);
     const hookFile = await rig.written("/bvn_hook.cmd");
-    assert.match(hookFile, /^@.*bvn_relay.* hook --conf .*bvn_relay\.json.*\r\n$/s, hookFile);
+    assert.match(hookFile, /^@\(call\)\r\n@.*bvn_relay.* hook --conf .*bvn_relay\.json.*\r\n@if %errorlevel% equ 0 exit \/b 0\r\n.*@exit \/b 2\r\n$/s, hookFile);
     assert.equal(await rig.written("/prompt.md"), undefined, "the server mode's start wrote a prompt file");
     assert.equal(process.child.env.GROK_HOME, `${dir}/grok_home`);
+  }));
+
+// Told a posix system, the hook is one that system runs: a script of sh words naming the relay, run by sh, and no command file of
+// Windows.
+test("GrokCli.OnAPosixSystemTheHookIsAShellScript", () =>
+  withGrok({ host: "linux" }, async (rig) => {
+    await rig.started();
+    const script = await rig.written("/bvn_hook.sh");
+    assert.ok(script !== undefined, "the start wrote no script");
+    assert.match(script, /^'.*bvn_relay.*' 'hook' '--conf' '.*bvn_relay\.json'\ncode=\$\?\ncase \$code in 0\|2\) exit \$code ;; esac\n.*exit 2\n$/s, script);
+    assert.equal(await rig.written("/bvn_hook.cmd"), undefined, "a command file of Windows was written");
+    const config = await rig.config();
+    assert.ok(config.includes(`sh '${await rig.sessionDir()}/bvn_hook.sh'`), config);
   }));
 
 // With no model asked for, the server's start names none.
