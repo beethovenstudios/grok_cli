@@ -32,6 +32,7 @@
     "path": ""
   },
   "effort": {
+    "words": { "low": "low", "medium": "medium", "high": "high", "extra high": "xhigh" },
     "word": "reasoning effort",
     "values": [
       "minimal",
